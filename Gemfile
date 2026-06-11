@@ -22,7 +22,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 gem "redis", ">= 4.0.1"
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.0"
 # Sidekiq 7.3 scheduler breaks with connection_pool 3.x (ArgumentError on pop)
 gem "connection_pool", "< 3"
 
