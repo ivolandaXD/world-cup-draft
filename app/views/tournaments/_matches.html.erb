@@ -1,0 +1,10 @@
+<h3 class="roster-position-title">Partidas</h3>
+<% if matches.any? %>
+  <ul class="match-list">
+    <% matches.each do |match| %>
+      <%= render "tournaments/match", match: match %>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty-state">Nenhuma partida simulada neste grupo ainda.</p>
+<% end %>

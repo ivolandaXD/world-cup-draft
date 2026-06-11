@@ -1,0 +1,18 @@
+<div class="stats-card">
+  <dl class="stats-list">
+    <div class="stats-row">
+      <dt>Status da sala</dt>
+      <dd><%= lobby_status_label(room) %></dd>
+    </div>
+    <% if tournament %>
+      <div class="stats-row">
+        <dt>Etapa atual</dt>
+        <dd><%= tournament_stage_label(tournament.current_stage) %></dd>
+      </div>
+      <div class="stats-row">
+        <dt>Torneio</dt>
+        <dd><%= tournament.status == "completed" ? "Concluído" : "Em andamento" %></dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

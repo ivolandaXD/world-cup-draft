@@ -1,0 +1,5 @@
+<div class="teams-grid">
+  <% tournament.tournament_groups.order(:name).each do |group| %>
+    <%= render "tournaments/group", group: group %>
+  <% end %>
+</div>

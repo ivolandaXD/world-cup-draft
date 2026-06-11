@@ -1,0 +1,28 @@
+<% content_for :title, "Resultado · #{@room.name}" %>
+
+<%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
+
+<section class="page-header">
+  <h1>Resultado final</h1>
+  <p class="formation-meta">Sala <strong><%= @room.name %></strong></p>
+</section>
+
+<%= render "results/result_board", stats: @stats, public_page: false %>
+
+<section class="lobby-panel result-share-panel">
+  <h2>Compartilhar</h2>
+  <p class="form-hint">Link público (não exige login):</p>
+  <div class="result-share-row" data-controller="copy-link">
+    <input type="text" readonly value="<%= public_result_url(slug: @tournament.public_slug) %>"
+           class="result-share-input" data-copy-link-target="input">
+    <button type="button" class="btn btn--secondary" data-action="copy-link#copy">Copiar link</button>
+  </div>
+  <%= link_to "Abrir página pública", public_result_path(slug: @tournament.public_slug),
+        class: "btn btn--primary btn--block", target: "_blank", rel: "noopener" %>
+</section>
+
+<div class="formation-footer">
+  <%= link_to "Ver torneio", tournament_room_path(@room.code), class: "btn btn--secondary" %>
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+  <%= link_to "Home", root_path, class: "btn btn--secondary" %>
+</div>

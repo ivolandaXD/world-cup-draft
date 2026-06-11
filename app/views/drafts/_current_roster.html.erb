@@ -1,0 +1,30 @@
+<% if current_room_player %>
+  <p class="formation-meta">
+    Formação: <strong><%= current_room_player.formation %></strong> ·
+    <%= current_room_player.drafted_count %>/11 jogadores
+  </p>
+  <p class="form-hint"><%= positions_needed_summary(current_room_player) %></p>
+
+  <% if current_room_player.drafted_count.zero? %>
+    <p class="empty-state">Seu elenco ainda está vazio. Aguarde sua vez no draft.</p>
+  <% end %>
+
+  <% FootballPlayer::POSITIONS.each do |position| %>
+    <% players = current_room_player.drafted_players.joins(:football_player)
+          .where(football_players: { position: position })
+          .includes(:football_player) %>
+    <h3 class="roster-position-title"><%= position %></h3>
+    <ul class="roster-list">
+      <% players.each do |draft| %>
+        <li>
+          <%= draft.football_player.name %>
+          <span class="roster-list__meta">
+            <%= draft.football_player.country %> · <%= draft.football_player.world_cup_year %> · OVR <%= draft.football_player.overall %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <p class="form-hint">Overall médio: <strong><%= current_room_player.team_overall %></strong></p>
+<% end %>

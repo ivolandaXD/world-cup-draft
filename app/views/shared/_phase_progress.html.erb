@@ -1,0 +1,17 @@
+<% phase = current_game_phase(room) %>
+<nav class="phase-progress" aria-label="Progresso do jogo">
+  <% GameFlowHelper::PHASES.each_with_index do |step, index| %>
+    <% active = step[:key] == phase %>
+    <% completed = GameFlowHelper::PHASES.index { |s| s[:key] == phase } > index %>
+    <span class="phase-progress__step <%= "phase-progress__step--active" if active %> <%= "phase-progress__step--done" if completed %>">
+      <%= step[:label] %>
+    </span>
+    <% unless index == GameFlowHelper::PHASES.length - 1 %>
+      <span class="phase-progress__arrow" aria-hidden="true">→</span>
+    <% end %>
+  <% end %>
+</nav>
+<% message = phase_status_message(room, current_room_player: local_assigns[:current_room_player]) %>
+<% if message.present? %>
+  <p class="phase-progress__message"><%= message %></p>
+<% end %>

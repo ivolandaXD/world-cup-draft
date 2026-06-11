@@ -1,0 +1,8 @@
+<article class="lobby-panel team-card">
+  <header class="team-card__header">
+    <h2>Grupo <%= group.name %></h2>
+  </header>
+
+  <%= render "tournaments/standings", group: group %>
+  <%= render "tournaments/matches", matches: group.matches.played.order(:stage, :round_number, :id) %>
+</article>

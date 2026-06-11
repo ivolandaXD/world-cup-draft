@@ -1,0 +1,8 @@
+<div class="lobby-message lobby-message--info champion-card">
+  <p class="champion-card__title">Campeão</p>
+  <p class="champion-card__name"><%= tournament.champion_room_player&.team_name %></p>
+  <p class="form-hint">
+    Vice: <strong><%= tournament.runner_up_room_player&.team_name %></strong>
+  </p>
+  <%= link_to "Ver resultado final", result_room_path(tournament.room.code), class: "btn btn--primary btn--block" %>
+</div>

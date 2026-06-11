@@ -1,0 +1,5 @@
+<ul class="formation-players-list">
+  <% room.human_players.order(:created_at).each do |player| %>
+    <%= render "rooms/formation_player", room_player: player %>
+  <% end %>
+</ul>

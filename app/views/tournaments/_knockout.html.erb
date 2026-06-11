@@ -1,0 +1,12 @@
+<% Tournament::KNOCKOUT_STAGES.each do |stage| %>
+  <% matches = tournament.matches.for_stage(stage).played.order(:bracket_position, :id) %>
+  <% next if matches.none? %>
+  <div class="knockout-stage">
+    <h3 class="roster-position-title"><%= knockout_stage_title(stage) %></h3>
+    <ul class="match-list">
+      <% matches.each do |match| %>
+        <%= render "tournaments/match", match: match %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

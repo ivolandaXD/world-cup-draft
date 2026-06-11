@@ -1,0 +1,77 @@
+# Render Blueprint — World Cup Draft
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After first deploy:
+# 1. Set APP_HOST to your web URL host (e.g. world-cup-draft-web.onrender.com) — no https://
+# 2. Run seeds once: RAILS_ENV=production bundle exec rails db:seed (Render Shell)
+#
+# Note: Background workers may require a paid plan on Render. If Blueprint sync fails
+# on the worker, create it manually from the dashboard using the same env vars.
+
+databases:
+  - name: world-cup-draft-db
+    plan: free
+    databaseName: world_cup_draft
+    user: world_cup_draft
+
+services:
+  - type: keyvalue
+    name: world-cup-draft-redis
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+  - type: web
+    name: world-cup-draft-web
+    runtime: ruby
+    plan: free
+    region: oregon
+    buildCommand: ./bin/render-build.sh
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_SERVE_STATIC_FILES
+        value: "true"
+      - key: RAILS_LOG_TO_STDOUT
+        value: "true"
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: APP_HOST
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: world-cup-draft-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: world-cup-draft-redis
+          property: connectionString
+
+  - type: worker
+    name: world-cup-draft-worker
+    runtime: ruby
+    plan: free
+    region: oregon
+    buildCommand: ./bin/render-build.sh
+    startCommand: bundle exec sidekiq -C config/sidekiq.yml
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "true"
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: APP_HOST
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: world-cup-draft-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: world-cup-draft-redis
+          property: connectionString

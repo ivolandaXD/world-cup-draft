@@ -1,0 +1,32 @@
+<% content_for :title, "Torneio · #{@room.name}" %>
+
+<%= turbo_stream_from @room, :tournament if @tournament %>
+
+<%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
+
+<section class="page-header">
+  <h1>Copa do Mundo — <%= @room.name %></h1>
+</section>
+
+<div id="tournament_status">
+  <%= render "tournaments/tournament_status", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+</div>
+
+<div id="tournament_actions">
+  <%= render "tournaments/tournament_actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+</div>
+
+<div id="tournament_content">
+  <% if @tournament %>
+    <%= render "tournaments/tournament_content", room: @room, tournament: @tournament %>
+  <% elsif @room.draft_completed? %>
+    <div class="lobby-message lobby-message--info">
+      <p>O draft foi concluído. O host pode iniciar a Copa do Mundo.</p>
+    </div>
+  <% end %>
+</div>
+
+<div class="formation-footer">
+  <%= link_to "Ver elencos", teams_room_path(@room.code), class: "btn btn--secondary" %>
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+</div>

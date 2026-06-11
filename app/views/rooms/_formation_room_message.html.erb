@@ -1,0 +1,17 @@
+<% if room.draft_completed? %>
+  <div class="lobby-message lobby-message--info">
+    <p><strong>Draft concluído.</strong> <%= link_to "Ver elencos", teams_room_path(room.code) %> ou <%= link_to "iniciar a Copa", tournament_room_path(room.code) %>.</p>
+  </div>
+<% elsif room.drafting? %>
+  <div class="lobby-message lobby-message--info">
+    <p><strong>Draft em andamento.</strong> <%= link_to "Abrir draft", draft_room_path(room.code) %>.</p>
+  </div>
+<% elsif room.ready_for_draft? %>
+  <div class="lobby-message lobby-message--info">
+    <p><strong>Todos escolheram suas formações.</strong> O host pode iniciar o draft.</p>
+  </div>
+<% elsif room.formation_selection? %>
+  <div class="lobby-message lobby-message--muted">
+    <p>Escolha sua formação para continuar. Você pode alterar enquanto nem todos tiverem confirmado.</p>
+  </div>
+<% end %>

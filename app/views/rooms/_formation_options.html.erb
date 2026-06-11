@@ -1,0 +1,29 @@
+<% if room.ready_for_draft? %>
+  <% if current_room_player.formation_selected? %>
+    <div class="formation-selected-card">
+      <p class="formation-selected-card__label">Sua formação</p>
+      <p class="formation-selected-card__value"><%= current_room_player.formation %></p>
+      <p class="formation-selected-card__positions"><%= formation_positions_text(current_room_player.formation) %></p>
+    </div>
+    <p class="form-hint">As formações estão bloqueadas. Aguarde a próxima fase.</p>
+  <% end %>
+<% elsif current_room_player.formation_selected? %>
+  <div class="formation-selected-card">
+    <p class="formation-selected-card__label">Formação escolhida</p>
+    <p class="formation-selected-card__value"><%= current_room_player.formation %></p>
+    <p class="formation-selected-card__positions"><%= formation_positions_text(current_room_player.formation) %></p>
+  </div>
+  <p class="form-hint">Aguardando os demais jogadores. Você pode escolher outra formação abaixo.</p>
+
+  <div class="formation-grid">
+    <% formations.each do |name, positions| %>
+      <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: current_room_player.formation == name %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="formation-grid">
+    <% formations.each do |name, positions| %>
+      <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: false %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,53 @@
+<% content_for :title, "Formação · #{@room.name}" %>
+
+<%= turbo_stream_from @room, :formation %>
+
+<%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
+
+<section class="page-header">
+  <h1>Escolha de formação</h1>
+  <p>Sala <strong><%= @room.name %></strong> · Jogador: <strong><%= @current_room_player.name %></strong></p>
+  <p class="formation-meta">Status: <%= lobby_status_label(@room) %></p>
+</section>
+
+<div id="formation_room_message">
+  <%= render "rooms/formation_room_message", room: @room %>
+</div>
+
+<div class="formation-layout">
+  <section class="lobby-panel">
+    <h2>Participantes</h2>
+    <div id="formation_status">
+      <%= render "rooms/formation_status", room: @room %>
+    </div>
+  </section>
+
+  <section class="lobby-panel">
+    <h2>Sua formação</h2>
+    <div id="formation_options">
+      <%= render "rooms/formation_options", room: @room, current_room_player: @current_room_player, formations: @formations %>
+    </div>
+
+    <div class="formation-draft-actions"
+         data-controller="formation-ready"
+         data-formation-ready-host-value="<%= @current_room_player.is_host? %>">
+      <div id="formation_draft_actions_broadcast">
+        <%= render "rooms/formation_draft_actions_broadcast", room: @room %>
+      </div>
+
+      <div data-formation-ready-target="hostActions" hidden>
+        <%= render "rooms/formation_host_draft_actions", room: @room %>
+      </div>
+
+      <div data-formation-ready-target="guestMessage" hidden>
+        <div class="lobby-message lobby-message--muted">
+          <p>Aguardando o criador da sala iniciar o draft.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="formation-footer">
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+</div>

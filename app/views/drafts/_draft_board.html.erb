@@ -1,0 +1,32 @@
+<% if room.drafting? %>
+  <% picker = DraftService.current_picker(room) %>
+  <% picks_this_turn = DraftService.players_per_turn(DraftService.current_round(room)) %>
+
+  <p class="form-hint">
+    Escolhas neste turno: <strong><%= picks_this_turn %></strong>
+  </p>
+
+  <% if picker&.bot? %>
+    <div class="lobby-message lobby-message--muted">
+      <p>Bot está escolhendo — <strong><%= picker.team_name %></strong>.</p>
+    </div>
+  <% elsif current_room_player&.id != picker&.id %>
+    <div class="lobby-message lobby-message--muted">
+      <p>Aguardando outro participante — vez de <strong><%= picker&.team_name %></strong>.</p>
+    </div>
+  <% end %>
+
+  <% if current_room_player&.id == picker&.id && picker&.human? %>
+    <div class="lobby-message lobby-message--your-turn">
+      <p><strong>É sua vez de escolher!</strong></p>
+    </div>
+    <% available = DraftService.available_players_for(room_player: current_room_player, limit: 10) %>
+    <div id="available_players">
+      <%= render "drafts/available_players",
+            room: room,
+            current_room_player: current_room_player,
+            available_players: available,
+            picks_this_turn: picks_this_turn %>
+    </div>
+  <% end %>
+<% end %>

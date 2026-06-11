@@ -1,0 +1,39 @@
+<div class="stats-card">
+  <dl class="stats-list">
+    <div class="stats-row">
+      <dt>Status</dt>
+      <dd><%= draft_status_label(room) %></dd>
+    </div>
+    <% if room.drafting? %>
+      <div class="stats-row">
+        <dt>Rodada</dt>
+        <dd><%= room.current_draft_round %> / 6</dd>
+      </div>
+      <div class="stats-row">
+        <dt>Turno</dt>
+        <dd><%= room.current_pick_number %> / <%= Room::TOTAL_TURNS %></dd>
+      </div>
+      <div class="stats-row">
+        <dt>Da vez</dt>
+        <dd><%= room.current_room_player&.team_name %></dd>
+      </div>
+      <% if room.current_pick_expires_at.present? %>
+        <div class="stats-row">
+          <dt>Tempo</dt>
+          <dd>
+            <span data-controller="draft-timer"
+                  data-draft-timer-expires-at-value="<%= room.current_pick_expires_at.iso8601 %>">
+              --:--
+            </span>
+          </dd>
+        </div>
+      <% end %>
+    <% end %>
+  </dl>
+</div>
+
+<% if room.draft_completed? %>
+  <div class="lobby-message lobby-message--info">
+    <p><strong>Draft concluído!</strong> <%= link_to "Iniciar Copa", tournament_room_path(room.code) %>.</p>
+  </div>
+<% end %>

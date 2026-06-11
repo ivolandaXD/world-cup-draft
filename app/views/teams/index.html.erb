@@ -1,0 +1,41 @@
+<% content_for :title, "Elencos · #{@room.name}" %>
+
+<section class="page-header">
+  <h1>Elencos — <%= @room.name %></h1>
+  <p class="formation-meta"><%= @participants.size %> times · Draft concluído</p>
+</section>
+
+<div class="teams-grid">
+  <% @participants.each do |participant| %>
+    <article class="lobby-panel team-card">
+      <header class="team-card__header">
+        <h2><%= participant.team_name %></h2>
+        <p class="form-hint">
+          <%= participant.formation %> · OVR <%= participant.team_overall %>
+          <% if participant.bot? %><span class="badge badge--host">Bot</span><% end %>
+        </p>
+      </header>
+
+      <% FootballPlayer::POSITIONS.each do |position| %>
+        <% grouped = participant.drafted_players.select { |d| d.football_player.position == position } %>
+        <% next if grouped.empty? %>
+        <h3 class="roster-position-title"><%= position %></h3>
+        <ul class="roster-list">
+          <% grouped.each do |draft| %>
+            <li>
+              <%= draft.football_player.name %>
+              <span class="roster-list__meta"><%= draft.football_player.world_cup_year %> · <%= draft.football_player.overall %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </article>
+  <% end %>
+</div>
+
+<div class="formation-footer">
+  <%= link_to "Voltar ao draft", draft_room_path(@room.code), class: "btn btn--secondary" %>
+  <% if @room.tournament? || @room.tournament_completed? %>
+    <%= link_to "Ver torneio", tournament_room_path(@room.code), class: "btn btn--primary" %>
+  <% end %>
+</div>

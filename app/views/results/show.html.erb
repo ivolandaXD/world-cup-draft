@@ -1,0 +1,9 @@
+<% content_for :title, "Resultado · #{@room.name}" %>
+
+<%= render "shared/phase_progress", room: @room %>
+
+<%= render "results/result_board", stats: @stats, public_page: true %>
+
+<div class="formation-footer formation-footer--public">
+  <%= link_to "Criar minha sala", root_path, class: "btn btn--primary" %>
+</div>

@@ -1,0 +1,13 @@
+<% if tournament.completed? %>
+  <%= render "tournaments/champion", tournament: tournament %>
+<% end %>
+
+<section class="tournament-section">
+  <h2>Fase de grupos</h2>
+  <%= render "tournaments/groups", tournament: tournament %>
+</section>
+
+<section class="tournament-section">
+  <h2>Mata-mata</h2>
+  <%= render "tournaments/knockout", tournament: tournament %>
+</section>

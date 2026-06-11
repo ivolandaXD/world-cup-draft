@@ -1,0 +1,18 @@
+<li class="match-card">
+  <div class="match-card__line">
+    <span class="<%= 'match-card__winner' if match.winner_room_player_id == match.home_room_player_id %>">
+      <%= match.home_room_player.team_name %>
+    </span>
+    <strong><%= match.scoreline %></strong>
+    <span class="<%= 'match-card__winner' if match.winner_room_player_id == match.away_room_player_id %>">
+      <%= match.away_room_player.team_name %>
+    </span>
+  </div>
+  <% if match.match_events.any? %>
+    <ul class="match-events">
+      <% match.match_events.order(:minute).each do |event| %>
+        <li><%= event.minute %>' <%= event.football_player.name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</li>

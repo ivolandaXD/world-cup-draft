@@ -1,0 +1,27 @@
+<section class="hero">
+  <div class="hero__badge">Copa do Mundo · Draft Multiplayer</div>
+  <h1 class="hero__title">World Cup Draft</h1>
+  <p class="hero__subtitle">
+    Monte seu time com lendas das Copas, dispute o draft com amigos e simule uma Copa completa em menos de 10 minutos.
+  </p>
+
+  <div class="hero__actions">
+    <%= link_to "Criar sala", new_room_path, class: "btn btn--primary btn--lg" %>
+    <%= link_to "Entrar em sala", join_rooms_path, class: "btn btn--secondary btn--lg" %>
+  </div>
+</section>
+
+<section class="features">
+  <article class="feature-card">
+    <h2>32 seleções</h2>
+    <p>Humans + bots completam a sala automaticamente para uma Copa inteira.</p>
+  </article>
+  <article class="feature-card">
+    <h2>Snake draft</h2>
+    <p>Escolha 11 titulares históricos respeitando formação e posição.</p>
+  </article>
+  <article class="feature-card">
+    <h2>Resultado compartilhável</h2>
+    <p>Simule grupos e mata-mata, depois compartilhe o campeão com um link.</p>
+  </article>
+</section>

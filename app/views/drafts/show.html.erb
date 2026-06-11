@@ -1,0 +1,38 @@
+<% content_for :title, "Draft · #{@room.name}" %>
+
+<%= turbo_stream_from @room, :draft %>
+
+<%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
+
+<section class="page-header">
+  <h1>Draft — <%= @room.name %></h1>
+</section>
+
+<div id="draft_status">
+  <%= render "drafts/draft_status", room: @room, current_room_player: @current_room_player %>
+</div>
+
+<div class="draft-layout">
+  <section class="lobby-panel">
+    <div id="draft_board">
+      <%= render "drafts/draft_board", room: @room, current_room_player: @current_room_player %>
+    </div>
+    <div id="draft_actions">
+      <%= render "drafts/draft_actions", room: @room, current_room_player: @current_room_player %>
+    </div>
+  </section>
+
+  <section class="lobby-panel">
+    <h2>Seu elenco</h2>
+    <div id="current_roster">
+      <%= render "drafts/current_roster", room: @room, current_room_player: @current_room_player %>
+    </div>
+  </section>
+</div>
+
+<div class="formation-footer">
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+  <% if @room.draft_completed? %>
+    <%= link_to "Ver todos os elencos", teams_room_path(@room.code), class: "btn btn--primary" %>
+  <% end %>
+</div>

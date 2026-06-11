@@ -1,0 +1,14 @@
+<article class="formation-card<%= " formation-card--selected" if selected %>">
+  <h3 class="formation-card__title"><%= name %></h3>
+  <ul class="formation-card__positions">
+    <% positions.each do |position, count| %>
+      <li><span><%= position %></span><strong><%= count %></strong></li>
+    <% end %>
+  </ul>
+  <%= button_to(selected ? "Trocar para #{name}" : "Escolher esta formação",
+        formation_room_path(room.code),
+        method: :post,
+        params: { formation: name },
+        class: "btn #{selected ? "btn--secondary" : "btn--primary"} btn--block",
+        form: selected ? {} : { data: { turbo_confirm: "Confirmar formação #{name}?" } }) %>
+</article>

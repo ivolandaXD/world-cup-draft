@@ -1,0 +1,10 @@
+<% if room.ready_for_draft? %>
+  <div class="lobby-message lobby-message--muted" data-formation-ready-state="true">
+    <p>Todos escolheram suas formações. O criador da sala já pode iniciar o draft.</p>
+    <% unless local_assigns.fetch(:host_view, false) %>
+      <p class="form-hint">Aguardando o criador da sala iniciar o draft.</p>
+    <% end %>
+  </div>
+<% else %>
+  <span data-formation-ready-state="false" hidden></span>
+<% end %>

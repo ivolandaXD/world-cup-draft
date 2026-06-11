@@ -1,0 +1,25 @@
+<% if room.draft_completed? && tournament.nil? %>
+  <% if current_room_player&.is_host? %>
+    <%= button_to "Iniciar Copa",
+          tournament_start_room_path(room.code),
+          method: :post,
+          class: "btn btn--primary btn--lg btn--block",
+          data: { turbo_confirm: "Iniciar a Copa do Mundo com os 32 times?", turbo_submits_with: "Iniciando..." } %>
+  <% else %>
+    <div class="lobby-message lobby-message--muted">
+      <p>Aguardando o criador da sala iniciar a Copa.</p>
+    </div>
+  <% end %>
+<% elsif tournament&.active? %>
+  <% if current_room_player&.is_host? %>
+    <%= button_to "Próxima rodada",
+          tournament_advance_room_path(room.code),
+          method: :post,
+          class: "btn btn--primary btn--lg btn--block",
+          data: { turbo_confirm: "Simular #{tournament_stage_label(tournament.current_stage)}?", turbo_submits_with: "Simulando..." } %>
+  <% else %>
+    <div class="lobby-message lobby-message--muted">
+      <p>Aguardando o criador da sala avançar a competição.</p>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,7 @@
+<li class="player-item">
+  <span class="player-item__name"><%= room_player.name %></span>
+  <span class="player-item__team"><%= room_player.team_name %></span>
+  <% if room_player.is_host? %>
+    <span class="badge badge--host">Host</span>
+  <% end %>
+</li>
