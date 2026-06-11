@@ -193,6 +193,120 @@ O container padrão sobe apenas o **web**. Rode Sidekiq em um segundo container 
 - [ ] Testar draft com timer / auto pick
 - [ ] Testar link público de resultado (`/results/:slug`)
 
+## Deploy no Render
+
+Preparação específica para o [Render](https://render.com). O repositório inclui `render.yaml` (Blueprint) e `bin/render-build.sh`.
+
+### Limitações do plano gratuito
+
+- O **Web Service** gratuito **dorme** após inatividade; o primeiro acesso depois de dormir pode demorar (cold start).
+- O **Postgres gratuito** expira após um período limitado — adequado para validação, não para produção permanente.
+- **Background Workers** podem exigir plano pago no Render; se o Blueprint falhar ao criar o worker gratuito, crie-o manualmente no dashboard.
+- Sem gambiarras para contornar essas limitações — o MVP gratuito serve para testar com usuários reais.
+
+### Opção A — Blueprint (`render.yaml`)
+
+1. Crie conta no [Render](https://render.com) e conecte o repositório GitHub.
+2. No dashboard: **New → Blueprint** e selecione este repositório.
+3. O Blueprint provisiona:
+   - **Web Service** `world-cup-draft-web` (Puma)
+   - **Background Worker** `world-cup-draft-worker` (Sidekiq)
+   - **PostgreSQL** `world-cup-draft-db`
+   - **Key Value** `world-cup-draft-redis` (compatível com Redis)
+4. Defina manualmente (sync: false no Blueprint):
+   - `RAILS_MASTER_KEY` — valor de `config/master.key` (nunca commite)
+   - `APP_HOST` — host público **sem protocolo**, ex.: `world-cup-draft-web.onrender.com`
+5. Aguarde o primeiro deploy (build roda `bin/render-build.sh`: gems, assets, `db:migrate`).
+6. **Seeds** (obrigatório no primeiro deploy, **manual**):
+
+   ```bash
+   RAILS_ENV=production bundle exec rails db:seed
+   ```
+
+   Use o **Shell** do Web Service no dashboard do Render.
+
+7. Verifique `GET https://<seu-host>/up` (deve retornar 200).
+8. Teste o fluxo completo (duas abas, draft, resultado público).
+
+### Opção B — Deploy manual (dashboard)
+
+Se preferir não usar Blueprint ou algum recurso não estiver disponível no plano:
+
+| Recurso | Tipo no Render | Comando / config |
+|---------|----------------|------------------|
+| App web | Web Service, runtime Ruby | Build: `./bin/render-build.sh` · Start: `bundle exec puma -C config/puma.rb` · Health: `/up` |
+| Jobs | Background Worker, runtime Ruby | Build: `./bin/render-build.sh` · Start: `bundle exec sidekiq -C config/sidekiq.yml` |
+| Banco | PostgreSQL | Copie `DATABASE_URL` para web e worker |
+| Cache/filas | Key Value | `ipAllowList: []` (só rede interna) · copie `REDIS_URL` para web e worker |
+
+Variáveis de ambiente (web **e** worker):
+
+| Variável | Valor |
+|----------|-------|
+| `RAILS_ENV` | `production` |
+| `RAILS_SERVE_STATIC_FILES` | `true` (apenas web) |
+| `RAILS_LOG_TO_STDOUT` | `true` |
+| `RAILS_MASTER_KEY` | conteúdo de `config/master.key` |
+| `APP_HOST` | ex. `world-cup-draft-web.onrender.com` (sem `https://`) |
+| `DATABASE_URL` | injetada pelo Postgres Render |
+| `REDIS_URL` | connection string do Key Value |
+
+### Build e migrations
+
+O script `bin/render-build.sh` executa:
+
+```bash
+bundle install
+bundle exec rails assets:precompile
+bundle exec rails assets:clean
+bundle exec rails db:migrate
+```
+
+**Decisão:** migrations rodam no build (idempotente). **Seeds não rodam no build** — execute manualmente após o primeiro deploy para evitar demora e efeitos indesejados em re-deploys.
+
+### Verificar Sidekiq
+
+- No dashboard Render, o **worker** deve estar **Live** (não apenas o web).
+- Crie uma sala, inicie o draft com bots: picks automáticos e timeout dependem do worker.
+- Logs do worker: dashboard → `world-cup-draft-worker` → Logs.
+
+### Testar ActionCable / Turbo Streams
+
+1. Abra a mesma sala em **duas abas** (dois jogadores humanos).
+2. No lobby e na formação, alterações devem aparecer em tempo real na outra aba.
+3. Se não atualizar: confirme `REDIS_URL` no web, `APP_HOST` correto e origens HTTPS no browser (DevTools → rede → WebSocket `/cable`).
+
+### Health check
+
+```text
+Health check path: /up
+```
+
+Configure no Web Service do Render como `healthCheckPath: /up` (já definido no `render.yaml`).
+
+### Checklist pós-deploy no Render
+
+- [ ] Web Service criado
+- [ ] Worker Sidekiq criado
+- [ ] Postgres criado
+- [ ] Key Value/Redis criado
+- [ ] `DATABASE_URL` configurada
+- [ ] `REDIS_URL` configurada
+- [ ] `RAILS_MASTER_KEY` configurada
+- [ ] `APP_HOST` configurado sem protocolo
+- [ ] Build executou com sucesso
+- [ ] Migrations executadas
+- [ ] Seeds executadas
+- [ ] `/up` responde 200
+- [ ] Home abre
+- [ ] Criar sala funciona
+- [ ] Entrar em sala funciona
+- [ ] Turbo Streams funcionam no lobby/formação
+- [ ] Sidekiq processa bots e auto pick
+- [ ] Draft conclui
+- [ ] Copa conclui
+- [ ] Resultado público abre em aba anônima
+
 ## Status das fases (MVP)
 
 | Fase | Status |
@@ -207,6 +321,7 @@ O container padrão sobe apenas o **web**. Rode Sidekiq em um segundo container 
 | 8 — Polimento e testes | Concluída |
 | 9 — Validação final e testes | Concluída |
 | 10 — Preparação para deploy | Concluída |
+| 11 — Deploy no Render | Concluída |
 
 ## Observações do MVP
 
