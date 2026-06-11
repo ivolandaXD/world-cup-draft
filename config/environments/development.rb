@@ -27,7 +27,9 @@ Rails.application.configure do
 
   config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0") }
 
-  config.active_job.queue_adapter = :sidekiq
+  # async = jobs no mesmo processo do Rails (draft/bots funcionam só com bin/rails server).
+  # Use ACTIVE_JOB_ADAPTER=sidekiq + bundle exec sidekiq para testar como produção.
+  config.active_job.queue_adapter = ENV.fetch("ACTIVE_JOB_ADAPTER", "async").to_sym
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local

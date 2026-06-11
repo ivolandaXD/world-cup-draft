@@ -1,0 +1,67 @@
+<% content_for :title, "Campanha · #{@room.name}" %>
+
+<%= turbo_stream_from @room, :campaign, @current_room_player if @tournament %>
+
+<div class="card bg-light text-dark border-0 shadow-lg mb-4 campaign-page">
+  <div class="card-body p-4 p-md-5">
+    <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom border-dark border-opacity-10">
+      <div>
+        <p class="small text-uppercase fw-bold text-secondary mb-1">A campanha · <%= @room.code %></p>
+        <h1 class="display-5 fw-bold mb-1">A campanha</h1>
+        <% if @tournament %>
+          <p class="text-secondary mb-0"><%= campaign_stage_label(@tournament.current_stage) %></p>
+        <% end %>
+      </div>
+      <div class="btn-group" role="group" aria-label="Modo de visualização">
+        <span class="btn btn-dark disabled">Jogo a jogo</span>
+        <% if @tournament&.active? && current_room_player&.is_host? %>
+          <%= link_to "Automático", tournament_advance_room_path(@room.code),
+                class: "btn btn-outline-dark",
+                data: { turbo_method: :post, turbo_confirm: "Simular toda a etapa #{campaign_stage_label(@tournament.current_stage)} de uma vez?" } %>
+        <% end %>
+      </div>
+    </div>
+
+    <div id="campaign_actions" class="mb-4">
+      <%= render "campaigns/actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+    </div>
+
+    <div id="campaign_feed" class="vstack gap-3 campaign-feed">
+      <% if @tournament %>
+        <% matches = CampaignService.visible_matches_played(@tournament).to_a %>
+        <% if matches.any? %>
+          <div class="campaign-feed__header">
+            <h2 class="h5 fw-bold mb-1">Jogos revelados</h2>
+            <p class="small text-secondary mb-0"><%= matches.size %> partida<%= "s" if matches.size != 1 %> com jogadores humanos</p>
+          </div>
+        <% end %>
+        <% matches.each do |match| %>
+          <%= render "campaigns/match_card",
+                match: match,
+                room_player: @current_room_player,
+                playing: false %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @tournament && @group_snapshots.present? && @tournament.current_stage.start_with?("group_") %>
+      <div id="campaign_groups" class="mt-4 pt-4 border-top border-dark border-opacity-10">
+        <%= render "campaigns/groups_grid",
+              group_snapshots: @group_snapshots,
+              room_player: @current_room_player,
+              title: "Classificação dos grupos" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+  <%= link_to "Visão geral", tournament_room_path(@room.code), class: "btn btn-outline-secondary" if @tournament %>
+  <%= link_to "Ver elencos", teams_room_path(@room.code), class: "btn btn-outline-secondary" %>
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn-outline-secondary" %>
+  <% if @room.tournament_completed? %>
+    <%= link_to "Ver resultado", result_room_path(@room.code), class: "btn btn-primary" %>
+  <% end %>
+</div>

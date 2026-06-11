@@ -48,6 +48,11 @@ module DraftCompletedRoomHelper
     drafted_attrs = []
     pick_number = 0
 
+    slot_keys_by_position = FormationLayoutService.slots_for(formation)
+      .group_by(&:position)
+      .transform_values { |slots| slots.map(&:key) }
+    slot_indexes = Hash.new(0)
+
     room_player_ids.each do |room_player_id|
       taken_normalized = Set.new
 
@@ -74,11 +79,14 @@ module DraftCompletedRoomHelper
           taken_in_room << football_player_id
           taken_normalized << normalized_name
           pick_number += 1
+          slot_key = slot_keys_by_position.fetch(position)[slot_indexes[position]]
+          slot_indexes[position] += 1
 
           drafted_attrs << {
             room_id: room.id,
             room_player_id: room_player_id,
             football_player_id: football_player_id,
+            formation_slot: slot_key,
             draft_round: 1,
             pick_number: pick_number,
             pick_position: 1,

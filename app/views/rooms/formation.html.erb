@@ -4,50 +4,59 @@
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
-<section class="page-header">
-  <h1>Escolha de formação</h1>
-  <p>Sala <strong><%= @room.name %></strong> · Jogador: <strong><%= @current_room_player.name %></strong></p>
-  <p class="formation-meta">Status: <%= lobby_status_label(@room) %></p>
-</section>
+<%= render "shared/page_header",
+      title: "Escolha de formação",
+      subtitle: "Sala #{@room.name} · Jogador: #{@current_room_player.name}",
+      meta: "Status: #{lobby_status_label(@room)}" %>
 
-<div id="formation_room_message">
+<div id="formation_room_message" class="mb-3">
   <%= render "rooms/formation_room_message", room: @room %>
 </div>
 
-<div class="formation-layout">
-  <section class="lobby-panel">
-    <h2>Participantes</h2>
-    <div id="formation_status">
-      <%= render "rooms/formation_status", room: @room %>
+<div class="row g-4">
+  <section class="col-lg-5">
+    <div class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Participantes</h2>
+      </div>
+      <div class="card-body">
+        <div id="formation_status">
+          <%= render "rooms/formation_status", room: @room %>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="lobby-panel">
-    <h2>Sua formação</h2>
-    <div id="formation_options">
-      <%= render "rooms/formation_options", room: @room, current_room_player: @current_room_player, formations: @formations %>
-    </div>
-
-    <div class="formation-draft-actions"
-         data-controller="formation-ready"
-         data-formation-ready-host-value="<%= @current_room_player.is_host? %>">
-      <div id="formation_draft_actions_broadcast">
-        <%= render "rooms/formation_draft_actions_broadcast", room: @room %>
+  <section class="col-lg-7">
+    <div class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Sua formação</h2>
       </div>
+      <div class="card-body">
+        <div id="formation_options">
+          <%= render "rooms/formation_options", room: @room, current_room_player: @current_room_player, formations: @formations %>
+        </div>
 
-      <div data-formation-ready-target="hostActions" hidden>
-        <%= render "rooms/formation_host_draft_actions", room: @room %>
-      </div>
+        <div class="mt-4"
+             data-controller="formation-ready"
+             data-formation-ready-host-value="<%= @current_room_player.is_host? %>">
+          <div id="formation_draft_actions_broadcast">
+            <%= render "rooms/formation_draft_actions_broadcast", room: @room %>
+          </div>
 
-      <div data-formation-ready-target="guestMessage" hidden>
-        <div class="lobby-message lobby-message--muted">
-          <p>Aguardando o criador da sala iniciar o draft.</p>
+          <div data-formation-ready-target="hostActions" hidden>
+            <%= render "rooms/formation_host_draft_actions", room: @room %>
+          </div>
+
+          <div data-formation-ready-target="guestMessage" hidden>
+            <div class="alert alert-secondary mb-0">Aguardando o criador da sala iniciar o draft.</div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </div>
 
-<div class="formation-footer">
-  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+<div class="d-flex flex-wrap gap-2 mt-4">
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn-outline-secondary" %>
 </div>

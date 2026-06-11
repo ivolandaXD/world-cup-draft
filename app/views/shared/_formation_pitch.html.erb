@@ -1,0 +1,47 @@
+<%# locals: room_player, interactive: false %>
+<% raise ArgumentError, "room_player required" unless room_player %>
+<% slots = formation_pitch_slots(room_player) %>
+<% roster_by_slot = drafted_player_by_slot(room_player) %>
+
+<div class="formation-pitch-layout">
+  <div class="formation-pitch">
+    <div class="formation-pitch__field">
+      <div class="formation-pitch__line formation-pitch__line--half"></div>
+      <div class="formation-pitch__box formation-pitch__box--top"></div>
+      <div class="formation-pitch__box formation-pitch__box--bottom"></div>
+      <div class="formation-pitch__circle"></div>
+
+      <% slots.each do |slot| %>
+        <% draft = roster_by_slot[slot.key] %>
+        <% player = draft&.football_player %>
+        <% filled = player.present? %>
+        <% slot_tag = interactive && !filled ? :button : :div %>
+        <%= content_tag slot_tag,
+              class: [
+                "formation-pitch__slot",
+                ("formation-pitch__slot--empty" unless filled),
+                ("formation-pitch__slot--filled" if filled)
+              ].compact.join(" "),
+              style: "top: #{slot.top}%; left: #{slot.left}%;",
+              data: {
+                slot_key: slot.key,
+                slot_position: slot.position,
+                slot_label: slot.label,
+                server_filled: (filled ? "true" : nil),
+                draft_pitch_target: (interactive ? "slot" : nil),
+                action: (interactive && !filled ? "click->draft-pitch#selectSlot" : nil)
+              }.compact,
+              disabled: (interactive && filled ? true : nil),
+              type: (slot_tag == :button ? "button" : nil) do %>
+          <% if player %>
+            <%= render "shared/formation_player_marker", player: player %>
+          <% else %>
+            <span class="formation-pitch__slot-label"><%= slot.label %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "shared/formation_boxscore", room_player: room_player, interactive: interactive %>
+</div>

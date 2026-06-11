@@ -1,29 +1,21 @@
 <% if room.tournament_completed? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Copa concluída.</strong> <%= link_to "Ver resultado final", result_room_path(room.code) %>.</p>
+  <div class="alert alert-success mb-0">
+    <strong>Copa concluída.</strong> <%= link_to "Ver resultado final", result_room_path(room.code), class: "alert-link" %>.
   </div>
 <% elsif room.tournament? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Copa em andamento.</strong> <%= link_to "Acompanhar", tournament_room_path(room.code) %>.</p>
+  <div class="alert alert-info mb-0">
+    <strong>Copa em andamento.</strong> <%= link_to "Acompanhar", campaign_room_path(room.code), class: "alert-link" %>.
   </div>
 <% elsif room.draft_completed? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Draft concluído.</strong> Todos os times têm 11 jogadores.</p>
+  <div class="alert alert-info mb-0">
+    <strong>Draft concluído.</strong> Todos os times têm 11 jogadores.
   </div>
 <% elsif room.drafting? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Draft em andamento.</strong></p>
-  </div>
+  <div class="alert alert-info mb-0"><strong>Draft em andamento.</strong></div>
 <% elsif room.ready_for_draft? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Todos escolheram formação.</strong> A sala está pronta para o draft.</p>
-  </div>
+  <div class="alert alert-info mb-0"><strong>Todos escolheram formação.</strong> A sala está pronta para o draft.</div>
 <% elsif room.formation_selection? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>A partida foi iniciada.</strong> Escolha sua formação.</p>
-  </div>
+  <div class="alert alert-info mb-0"><strong>A partida foi iniciada.</strong> Escolha sua formação.</div>
 <% elsif room.waiting? %>
-  <div class="lobby-message lobby-message--muted">
-    <p>Aguardando jogadores no lobby.</p>
-  </div>
+  <div class="alert alert-secondary mb-0">Aguardando jogadores no lobby.</div>
 <% end %>

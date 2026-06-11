@@ -4,29 +4,33 @@
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
-<section class="page-header">
-  <h1>Copa do Mundo — <%= @room.name %></h1>
-</section>
+<%= render "shared/page_header", title: "Copa do Mundo — #{@room.name}" %>
 
-<div id="tournament_status">
-  <%= render "tournaments/tournament_status", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
-</div>
-
-<div id="tournament_actions">
-  <%= render "tournaments/tournament_actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div id="tournament_status">
+      <%= render "tournaments/tournament_status", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div id="tournament_actions" class="d-grid gap-2">
+      <%= render "tournaments/tournament_actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+    </div>
+  </div>
 </div>
 
 <div id="tournament_content">
   <% if @tournament %>
     <%= render "tournaments/tournament_content", room: @room, tournament: @tournament %>
   <% elsif @room.draft_completed? %>
-    <div class="lobby-message lobby-message--info">
-      <p>O draft foi concluído. O host pode iniciar a Copa do Mundo.</p>
-    </div>
+    <div class="alert alert-info">O draft foi concluído. O host pode iniciar a Copa do Mundo.</div>
   <% end %>
 </div>
 
-<div class="formation-footer">
-  <%= link_to "Ver elencos", teams_room_path(@room.code), class: "btn btn--secondary" %>
-  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+<div class="d-flex flex-wrap gap-2 mt-4">
+  <% if @tournament&.active? || @room.tournament_completed? %>
+    <%= link_to "Jogo a jogo", campaign_room_path(@room.code), class: "btn btn-primary" %>
+  <% end %>
+  <%= link_to "Ver elencos", teams_room_path(@room.code), class: "btn btn-outline-secondary" %>
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn-outline-secondary" %>
 </div>

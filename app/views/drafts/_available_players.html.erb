@@ -1,29 +1,30 @@
 <%= form_with url: draft_pick_room_path(room.code), method: :post,
       data: { controller: "draft-pick", draft_pick_max_value: picks_this_turn } do %>
-  <ul class="draft-players-list">
+  <ul class="list-group draft-players-list mb-3">
     <% available_players.each do |player| %>
-      <li class="draft-player-option">
-        <label>
+      <li class="list-group-item draft-player-option">
+        <label class="form-check d-flex align-items-start gap-2 mb-0 w-100">
           <%= check_box_tag "football_player_ids[]", player.id, false,
+                class: "form-check-input mt-1 flex-shrink-0",
                 data: { draft_pick_target: "checkbox", action: "draft-pick#toggle" } %>
-          <span class="draft-player-option__body">
-            <strong><%= player.name %></strong>
-            <span class="draft-player-option__meta">
+          <span class="draft-player-option__body flex-grow-1">
+            <strong class="d-block"><%= player.name %></strong>
+            <span class="draft-player-option__meta small text-body-secondary">
               <%= player.country %> · <%= player.world_cup_year %> · <%= player.position %>
             </span>
-            <span class="draft-player-option__overall">OVR <%= player.overall %></span>
           </span>
+          <span class="badge text-bg-warning draft-player-option__overall flex-shrink-0">OVR <%= player.overall %></span>
         </label>
       </li>
     <% end %>
   </ul>
 
   <% if available_players.none? %>
-    <p class="empty-state">Nenhum jogador elegível disponível.</p>
+    <p class="text-center text-body-secondary py-3">Nenhum jogador elegível disponível.</p>
   <% end %>
 
   <%= submit_tag "Confirmar escolha",
-        class: "btn btn--primary btn--block",
+        class: "btn btn-primary w-100",
         data: { draft_pick_target: "submit", turbo_submits_with: "Confirmando..." },
         disabled: available_players.none? %>
 <% end %>

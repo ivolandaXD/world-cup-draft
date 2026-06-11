@@ -1,15 +1,15 @@
-<li class="match-card">
-  <div class="match-card__line">
-    <span class="<%= 'match-card__winner' if match.winner_room_player_id == match.home_room_player_id %>">
+<li class="list-group-item bg-transparent px-0">
+  <div class="match-card__line d-flex justify-content-between align-items-center gap-2 flex-wrap">
+    <span class="<%= "fw-bold text-success" if match.winner_room_player_id == match.home_room_player_id %>">
       <%= match.home_room_player.team_name %>
     </span>
-    <strong><%= match.scoreline %></strong>
-    <span class="<%= 'match-card__winner' if match.winner_room_player_id == match.away_room_player_id %>">
+    <strong class="font-monospace"><%= match.scoreline %></strong>
+    <span class="<%= "fw-bold text-success" if match.winner_room_player_id == match.away_room_player_id %>">
       <%= match.away_room_player.team_name %>
     </span>
   </div>
   <% if match.match_events.any? %>
-    <ul class="match-events">
+    <ul class="list-unstyled small text-body-secondary mt-2 mb-0 match-events">
       <% match.match_events.order(:minute).each do |event| %>
         <li><%= event.minute %>' <%= event.football_player.name %></li>
       <% end %>

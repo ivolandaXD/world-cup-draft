@@ -4,26 +4,35 @@
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
-<section class="page-header lobby-header">
-  <h1><%= @room.name %></h1>
-  <p class="lobby-code">Código: <strong><%= @room.code %></strong></p>
-</section>
+<%= render "shared/page_header",
+      title: @room.name,
+      meta: "Código: #{@room.code}" %>
 
-<div class="lobby-grid">
-  <aside class="lobby-panel">
-    <%= render "rooms/lobby_stats", room: @room %>
+<div class="row g-4">
+  <aside class="col-lg-4">
+    <div class="card border-secondary-subtle h-100">
+      <div class="card-body">
+        <%= render "rooms/lobby_stats", room: @room %>
 
-    <div id="lobby_status_message">
-      <%= render "rooms/lobby_status_message", room: @room %>
-    </div>
+        <div id="lobby_status_message" class="mt-3">
+          <%= render "rooms/lobby_status_message", room: @room %>
+        </div>
 
-    <div id="lobby_actions">
-      <%= render "rooms/lobby_actions", room: @room, current_room_player: @current_room_player %>
+        <div id="lobby_actions" class="mt-3 d-grid gap-2">
+          <%= render "rooms/lobby_actions", room: @room, current_room_player: @current_room_player %>
+        </div>
+      </div>
     </div>
   </aside>
 
-  <section class="lobby-panel lobby-panel--players">
-    <h2>Participantes</h2>
-    <%= render "rooms/players_list", room: @room %>
+  <section class="col-lg-8">
+    <div class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Participantes</h2>
+      </div>
+      <div class="card-body">
+        <%= render "rooms/players_list", room: @room %>
+      </div>
+    </div>
   </section>
 </div>

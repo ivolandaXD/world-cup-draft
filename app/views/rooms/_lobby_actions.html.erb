@@ -3,24 +3,22 @@
     <%= button_to "Iniciar partida",
           start_room_path(room.code),
           method: :post,
-          class: "btn btn--primary btn--lg btn--block",
+          class: "btn btn-primary btn-lg",
           data: {
             turbo_confirm: "Iniciar a partida agora? Na próxima fase os jogadores escolherão a formação.",
             turbo_submits_with: "Iniciando..."
           } %>
   <% else %>
-    <div class="lobby-message lobby-message--muted">
-      <p>Aguardando o criador da sala iniciar a partida.</p>
-    </div>
+    <div class="alert alert-secondary mb-0">Aguardando o criador da sala iniciar a partida.</div>
   <% end %>
 <% elsif room.formation_selection? || room.ready_for_draft? %>
-  <%= link_to "Escolher formação", formation_room_path(room.code), class: "btn btn--primary btn--lg btn--block" %>
+  <%= link_to "Escolher formação", formation_room_path(room.code), class: "btn btn-primary btn-lg" %>
 <% elsif room.drafting? %>
-  <%= link_to "Abrir draft", draft_room_path(room.code), class: "btn btn--primary btn--lg btn--block" %>
+  <%= link_to "Abrir draft", draft_room_path(room.code), class: "btn btn-primary btn-lg" %>
 <% elsif room.draft_completed? %>
-  <%= link_to "Iniciar Copa", tournament_room_path(room.code), class: "btn btn--primary btn--lg btn--block" %>
+  <%= link_to "Iniciar Copa", tournament_room_path(room.code), class: "btn btn-primary btn-lg" %>
 <% elsif room.tournament? %>
-  <%= link_to "Abrir torneio", tournament_room_path(room.code), class: "btn btn--primary btn--lg btn--block" %>
+  <%= link_to "Acompanhar campanha", campaign_room_path(room.code), class: "btn btn-primary btn-lg" %>
 <% elsif room.tournament_completed? %>
-  <%= link_to "Ver resultado final", result_room_path(room.code), class: "btn btn--primary btn--lg btn--block" %>
+  <%= link_to "Ver resultado final", result_room_path(room.code), class: "btn btn-primary btn-lg" %>
 <% end %>

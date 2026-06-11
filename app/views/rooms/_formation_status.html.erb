@@ -1,4 +1,4 @@
-<ul class="formation-players-list">
+<ul class="list-group list-group-flush">
   <% room.human_players.order(:created_at).each do |player| %>
     <%= render "rooms/formation_player", room_player: player %>
   <% end %>

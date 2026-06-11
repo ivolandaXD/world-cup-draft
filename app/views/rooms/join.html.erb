@@ -1,28 +1,33 @@
 <% content_for :title, "Entrar em sala · World Cup Draft" %>
 
-<section class="page-header">
-  <h1>Entrar em sala</h1>
-  <p>Use o código compartilhado pelo host da sala.</p>
-</section>
+<%= render "shared/page_header",
+      title: "Entrar em sala",
+      subtitle: "Use o código compartilhado pelo host da sala." %>
 
-<%= form_with url: join_rooms_path, method: :post, class: "form-card" do %>
-  <div class="form-group">
-    <%= label_tag :code, "Código da sala" %>
-    <%= text_field_tag :code, params[:code], required: true, placeholder: "ABCD12", class: "input-code" %>
-  </div>
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <%= form_with url: join_rooms_path, method: :post, class: "card border-secondary-subtle" do %>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= label_tag :code, "Código da sala", class: "form-label" %>
+          <%= text_field_tag :code, params[:code], required: true, placeholder: "ABCD12", class: "form-control font-monospace text-uppercase text-center fs-4 fw-bold" %>
+        </div>
 
-  <div class="form-group">
-    <%= label_tag :player_name, "Seu nome" %>
-    <%= text_field_tag :player_name, params[:player_name], required: true, placeholder: "Gabriel" %>
-  </div>
+        <div class="mb-3">
+          <%= label_tag :player_name, "Seu nome", class: "form-label" %>
+          <%= text_field_tag :player_name, params[:player_name], required: true, placeholder: "Gabriel", class: "form-control" %>
+        </div>
 
-  <div class="form-group">
-    <%= label_tag :password, "Senha (se a sala for privada)" %>
-    <%= password_field_tag :password, nil, placeholder: "Opcional para salas públicas" %>
-  </div>
+        <div class="mb-4">
+          <%= label_tag :password, "Senha (se a sala for privada)", class: "form-label" %>
+          <%= password_field_tag :password, nil, placeholder: "Opcional para salas públicas", class: "form-control" %>
+        </div>
 
-  <div class="form-actions">
-    <%= submit_tag "Entrar na sala", class: "btn btn--primary btn--lg" %>
-    <%= link_to "Voltar", root_path, class: "btn btn--secondary" %>
+        <div class="d-flex flex-wrap gap-2">
+          <%= submit_tag "Entrar na sala", class: "btn btn-primary btn-lg" %>
+          <%= link_to "Voltar", root_path, class: "btn btn-outline-secondary btn-lg" %>
+        </div>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>

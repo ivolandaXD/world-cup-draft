@@ -1,131 +1,171 @@
 <% stats = local_assigns.fetch(:stats) %>
 <% public_page = local_assigns.fetch(:public_page, false) %>
 
-<section class="result-hero lobby-panel">
-  <p class="result-hero__eyebrow">World Cup Draft</p>
-  <h1 class="result-hero__title"><%= stats[:room].name %></h1>
-  <% if stats[:tournament].completed_at.present? %>
-    <p class="form-hint">Finalizado em <%= l(stats[:tournament].completed_at, format: :long) %></p>
-  <% end %>
+<section class="card border-secondary-subtle mb-4 result-hero text-center">
+  <div class="card-body p-4 p-md-5">
+    <p class="small text-uppercase fw-bold text-body-secondary mb-1">World Cup Draft</p>
+    <h1 class="display-5 fw-bold mb-2 result-hero__title"><%= stats[:room].name %></h1>
+    <% if stats[:tournament].completed_at.present? %>
+      <p class="text-body-secondary mb-4">Finalizado em <%= l(stats[:tournament].completed_at, format: :long) %></p>
+    <% end %>
 
-  <div class="result-final-score">
-    <div class="result-final-score__team result-final-score__team--champion">
-      <span class="result-final-score__label">Campeão</span>
-      <strong><%= stats[:champion].team_name %></strong>
-      <span class="form-hint">OVR <%= stats[:champion_overall] %></span>
-    </div>
-    <% if stats[:final_match] %>
-      <div class="result-final-score__score">
-        <span>Final</span>
-        <strong><%= stats[:final_match].home_score %> x <%= stats[:final_match].away_score %></strong>
+    <div class="row align-items-center justify-content-center g-4 result-final-score">
+      <div class="col-md-4 result-final-score__team result-final-score__team--champion">
+        <span class="badge text-bg-success mb-2 result-final-score__label">Campeão</span>
+        <p class="h3 fw-bold mb-1"><%= stats[:champion].team_name %></p>
+        <p class="small text-body-secondary mb-0">OVR <%= stats[:champion_overall] %></p>
       </div>
-    <% end %>
-    <div class="result-final-score__team">
-      <span class="result-final-score__label">Vice</span>
-      <strong><%= stats[:runner_up].team_name %></strong>
-      <span class="form-hint">OVR <%= stats[:runner_up].team_overall %></span>
-    </div>
-  </div>
-
-  <% if stats[:final_match]&.match_events&.any? %>
-    <ul class="match-events result-final-events">
-      <% stats[:final_match].match_events.includes(:football_player).order(:minute).each do |event| %>
-        <li><%= event.minute %>' <%= event.football_player.name %></li>
+      <% if stats[:final_match] %>
+        <div class="col-auto result-final-score__score">
+          <p class="small text-uppercase text-body-secondary mb-1">Final</p>
+          <p class="display-4 fw-bold font-monospace mb-0"><%= stats[:final_match].home_score %> x <%= stats[:final_match].away_score %></p>
+        </div>
       <% end %>
-    </ul>
-  <% end %>
-</section>
+      <div class="col-md-4 result-final-score__team">
+        <span class="badge text-bg-secondary mb-2 result-final-score__label">Vice</span>
+        <p class="h3 fw-bold mb-1"><%= stats[:runner_up].team_name %></p>
+        <p class="small text-body-secondary mb-0">OVR <%= stats[:runner_up].team_overall %></p>
+      </div>
+    </div>
 
-<div class="result-grid">
-  <section class="lobby-panel">
-    <h2>Elenco campeão</h2>
-    <% if stats[:champion_roster].values.all?(&:blank?) %>
-      <p class="empty-state">Elenco do campeão indisponível.</p>
-    <% end %>
-    <% FootballPlayer::POSITIONS.each do |position| %>
-      <% players = stats[:champion_roster][position] %>
-      <% next if players.blank? %>
-      <h3 class="roster-position-title"><%= position %></h3>
-      <ul class="roster-list">
-        <% players.each do |player| %>
-          <li>
-            <%= player.name %>
-            <span class="roster-list__meta"><%= player.country %>, <%= player.world_cup_year %> — <%= player.overall %></span>
-          </li>
+    <% if stats[:final_match]&.match_events&.any? %>
+      <ul class="list-unstyled small text-body-secondary mt-4 mb-0 match-events result-final-events">
+        <% stats[:final_match].match_events.includes(:football_player).order(:minute).each do |event| %>
+          <li><%= event.minute %>' <%= event.football_player.name %></li>
         <% end %>
       </ul>
     <% end %>
-  </section>
+  </div>
+</section>
 
-  <section class="lobby-panel">
-    <h2>Campanha do campeão</h2>
-    <% campaign = stats[:champion_campaign] %>
-    <dl class="stats-list">
-      <div class="stats-row"><dt>Jogos</dt><dd><%= campaign[:played] %></dd></div>
-      <div class="stats-row"><dt>Vitórias</dt><dd><%= campaign[:wins] %></dd></div>
-      <div class="stats-row"><dt>Empates</dt><dd><%= campaign[:draws] %></dd></div>
-      <div class="stats-row"><dt>Derrotas</dt><dd><%= campaign[:losses] %></dd></div>
-      <div class="stats-row"><dt>Gols pró</dt><dd><%= campaign[:goals_for] %></dd></div>
-      <div class="stats-row"><dt>Gols contra</dt><dd><%= campaign[:goals_against] %></dd></div>
-      <div class="stats-row"><dt>Saldo</dt><dd><%= campaign[:goal_difference] >= 0 ? "+#{campaign[:goal_difference]}" : campaign[:goal_difference] %></dd></div>
-      <div class="stats-row"><dt>Aproveitamento</dt><dd><%= campaign[:win_percentage] %>%</dd></div>
-    </dl>
-    <ul class="campaign-matches">
-      <% campaign[:matches].each do |entry| %>
-        <li>
-          <span class="campaign-matches__label"><%= entry[:label] %></span>
-          <span><%= entry[:scoreline] %></span>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-
-  <section class="lobby-panel">
-    <h2>Artilharia</h2>
-    <% if stats[:top_scorers].any? %>
-      <ol class="scorers-list">
-        <% stats[:top_scorers].each_with_index do |entry, index| %>
-          <li>
-            <strong><%= index + 1 %>.</strong>
-            <%= entry[:football_player].name %> — <%= entry[:room_player].team_name %> — <%= entry[:goals] %> gols
-          </li>
+<div class="row g-4 result-grid">
+  <div class="col-lg-6">
+    <section class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Elenco campeão</h2>
+      </div>
+      <div class="card-body">
+        <% if stats[:champion_roster].values.all?(&:blank?) %>
+          <p class="text-body-secondary mb-0">Elenco do campeão indisponível.</p>
         <% end %>
-      </ol>
-    <% else %>
-      <p class="empty-state">Nenhum gol registrado no torneio.</p>
-    <% end %>
-  </section>
+        <% FootballPlayer::POSITIONS.each do |position| %>
+          <% players = stats[:champion_roster][position] %>
+          <% next if players.blank? %>
+          <h3 class="h6 text-uppercase text-body-secondary fw-bold mt-3 mb-2 roster-position-title"><%= position %></h3>
+          <ul class="list-group list-group-flush roster-list">
+            <% players.each do |player| %>
+              <li class="list-group-item px-0 bg-transparent border-secondary-subtle">
+                <%= player.name %>
+                <span class="roster-list__meta small text-body-secondary d-block"><%= player.country %>, <%= player.world_cup_year %> — <%= player.overall %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </section>
+  </div>
 
-  <section class="lobby-panel">
-    <h2>MVP do torneio</h2>
-    <% mvp = stats[:best_player] %>
-    <% if mvp %>
-      <p class="mvp-card__name"><%= mvp[:football_player].name %> (<%= mvp[:football_player].world_cup_year %>)</p>
-      <p class="form-hint">Time: <strong><%= mvp[:room_player].team_name %></strong></p>
-      <p class="form-hint"><%= mvp[:football_player].country %> · OVR <%= mvp[:football_player].overall %></p>
-      <p class="form-hint">Gols: <strong><%= mvp[:goals] %></strong> · Score: <strong><%= mvp[:score] %></strong></p>
-    <% else %>
-      <p class="empty-state">MVP indisponível — torneio sem gols registrados.</p>
-    <% end %>
-  </section>
+  <div class="col-lg-6">
+    <section class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Campanha do campeão</h2>
+      </div>
+      <div class="card-body">
+        <% campaign = stats[:champion_campaign] %>
+        <dl class="mb-3">
+          <% [
+            ["Jogos", campaign[:played]],
+            ["Vitórias", campaign[:wins]],
+            ["Empates", campaign[:draws]],
+            ["Derrotas", campaign[:losses]],
+            ["Gols pró", campaign[:goals_for]],
+            ["Gols contra", campaign[:goals_against]],
+            ["Saldo", campaign[:goal_difference] >= 0 ? "+#{campaign[:goal_difference]}" : campaign[:goal_difference]],
+            ["Aproveitamento", "#{campaign[:win_percentage]}%"]
+          ].each do |label, value| %>
+            <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+              <dt class="text-body-secondary mb-0"><%= label %></dt>
+              <dd class="mb-0 fw-semibold"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+        <ul class="list-group list-group-flush campaign-matches">
+          <% campaign[:matches].each do |entry| %>
+            <li class="list-group-item px-0 bg-transparent border-secondary-subtle d-flex justify-content-between gap-2">
+              <span class="campaign-matches__label text-body-secondary"><%= entry[:label] %></span>
+              <span class="font-monospace fw-semibold"><%= entry[:scoreline] %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  </div>
 
-  <section class="lobby-panel result-ranking-panel">
-    <h2>Classificação final</h2>
-    <ol class="final-ranking-list">
-      <% stats[:final_ranking].each_with_index do |entry, index| %>
-        <li>
-          <span class="final-ranking-list__pos"><%= index + 1 %>º</span>
-          <span class="final-ranking-list__team"><%= entry[:room_player].team_name %></span>
-          <span class="final-ranking-list__meta"><%= rank_group_label(entry[:group]) %></span>
-        </li>
-      <% end %>
-    </ol>
-  </section>
+  <div class="col-md-6">
+    <section class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Artilharia</h2>
+      </div>
+      <div class="card-body">
+        <% if stats[:top_scorers].any? %>
+          <ol class="list-group list-group-numbered scorers-list">
+            <% stats[:top_scorers].each do |entry| %>
+              <li class="list-group-item bg-transparent border-secondary-subtle">
+                <%= entry[:football_player].name %> — <%= entry[:room_player].team_name %> — <strong><%= entry[:goals] %></strong> gols
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="text-body-secondary mb-0">Nenhum gol registrado no torneio.</p>
+        <% end %>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-md-6">
+    <section class="card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">MVP do torneio</h2>
+      </div>
+      <div class="card-body">
+        <% mvp = stats[:best_player] %>
+        <% if mvp %>
+          <p class="h5 fw-bold mvp-card__name"><%= mvp[:football_player].name %> (<%= mvp[:football_player].world_cup_year %>)</p>
+          <p class="text-body-secondary mb-1">Time: <strong><%= mvp[:room_player].team_name %></strong></p>
+          <p class="text-body-secondary mb-1"><%= mvp[:football_player].country %> · OVR <%= mvp[:football_player].overall %></p>
+          <p class="text-body-secondary mb-0">Gols: <strong><%= mvp[:goals] %></strong> · Score: <strong><%= mvp[:score] %></strong></p>
+        <% else %>
+          <p class="text-body-secondary mb-0">MVP indisponível — torneio sem gols registrados.</p>
+        <% end %>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12">
+    <section class="card border-secondary-subtle result-ranking-panel">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h5 mb-0">Classificação final</h2>
+      </div>
+      <div class="card-body p-0">
+        <ol class="list-group list-group-flush final-ranking-list">
+          <% stats[:final_ranking].each_with_index do |entry, index| %>
+            <li class="list-group-item d-flex align-items-center gap-3">
+              <span class="final-ranking-list__pos badge text-bg-secondary"><%= index + 1 %>º</span>
+              <span class="final-ranking-list__team fw-semibold flex-grow-1"><%= entry[:room_player].team_name %></span>
+              <span class="final-ranking-list__meta small text-body-secondary"><%= rank_group_label(entry[:group]) %></span>
+            </li>
+          <% end %>
+        </ol>
+      </div>
+    </section>
+  </div>
 </div>
 
 <% if public_page %>
-  <section class="lobby-panel result-cta">
-    <p>Criado no <strong>World Cup Draft</strong>.</p>
-    <%= link_to "Criar minha sala", root_path, class: "btn btn--primary" %>
+  <section class="card border-secondary-subtle mt-4 text-center result-cta">
+    <div class="card-body p-4">
+      <p class="mb-3">Criado no <strong>World Cup Draft</strong>.</p>
+      <%= link_to "Criar minha sala", root_path, class: "btn btn-primary btn-lg" %>
+    </div>
   </section>
 <% end %>

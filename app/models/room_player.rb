@@ -36,11 +36,26 @@ class RoomPlayer < ApplicationRecord
     drafted_players.joins(:football_player).average("football_players.overall").to_f.round(1)
   end
 
+  def attack_rating
+    rating_for_positions(%w[MID ATT])
+  end
+
+  def defense_rating
+    rating_for_positions(%w[GK DEF])
+  end
+
   def drafted_count
     drafted_players.count
   end
 
   private
+
+  def rating_for_positions(positions)
+    scope = drafted_players.joins(:football_player).where(football_players: { position: positions })
+    return nil if scope.empty?
+
+    scope.average("football_players.overall").to_f.round
+  end
 
   def assign_team_name
     self.team_name ||= "#{name} FC"

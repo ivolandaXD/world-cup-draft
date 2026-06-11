@@ -1,18 +1,20 @@
-<div class="stats-card">
-  <dl class="stats-list">
-    <div class="stats-row">
-      <dt>Status da sala</dt>
-      <dd><%= lobby_status_label(room) %></dd>
-    </div>
-    <% if tournament %>
-      <div class="stats-row">
-        <dt>Etapa atual</dt>
-        <dd><%= tournament_stage_label(tournament.current_stage) %></dd>
+<div class="card border-secondary-subtle">
+  <div class="card-body">
+    <dl class="mb-0">
+      <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+        <dt class="text-body-secondary mb-0">Status da sala</dt>
+        <dd class="mb-0 fw-semibold"><%= lobby_status_label(room) %></dd>
       </div>
-      <div class="stats-row">
-        <dt>Torneio</dt>
-        <dd><%= tournament.status == "completed" ? "Concluído" : "Em andamento" %></dd>
-      </div>
-    <% end %>
-  </dl>
+      <% if tournament %>
+        <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+          <dt class="text-body-secondary mb-0">Etapa atual</dt>
+          <dd class="mb-0 fw-semibold"><%= tournament_stage_label(tournament.current_stage) %></dd>
+        </div>
+        <div class="d-flex justify-content-between gap-3 py-2">
+          <dt class="text-body-secondary mb-0">Torneio</dt>
+          <dd class="mb-0 fw-semibold"><%= tournament.status == "completed" ? "Concluído" : "Em andamento" %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
 </div>

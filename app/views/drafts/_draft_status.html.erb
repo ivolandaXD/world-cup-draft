@@ -1,39 +1,39 @@
-<div class="stats-card">
-  <dl class="stats-list">
-    <div class="stats-row">
-      <dt>Status</dt>
-      <dd><%= draft_status_label(room) %></dd>
+<dl class="mb-0">
+  <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+    <dt class="text-body-secondary mb-0">Status</dt>
+    <dd class="mb-0 fw-semibold"><%= draft_status_label(room) %></dd>
+  </div>
+  <% if room.drafting? %>
+    <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+      <dt class="text-body-secondary mb-0">Rodada</dt>
+      <dd class="mb-0 fw-semibold"><%= room.current_draft_round %> / 6</dd>
     </div>
-    <% if room.drafting? %>
-      <div class="stats-row">
-        <dt>Rodada</dt>
-        <dd><%= room.current_draft_round %> / 6</dd>
+    <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+      <dt class="text-body-secondary mb-0">Turno</dt>
+      <dd class="mb-0 fw-semibold"><%= room.current_pick_number %> / <%= Room::TOTAL_TURNS %></dd>
+    </div>
+    <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+      <dt class="text-body-secondary mb-0">Da vez</dt>
+      <dd class="mb-0 fw-semibold"><%= room.current_room_player&.team_name %></dd>
+    </div>
+    <% if room.current_pick_expires_at.present? %>
+      <div class="d-flex justify-content-between gap-3 py-2">
+        <dt class="text-body-secondary mb-0">Tempo</dt>
+        <dd class="mb-0 fw-semibold font-monospace">
+          <span data-controller="draft-timer"
+                data-draft-timer-expires-at-value="<%= room.current_pick_expires_at.iso8601 %>"
+                data-draft-timer-expire-url-value="<%= draft_expire_turn_room_path(room.code) %>"
+                data-draft-timer-turn-value="<%= room.current_pick_number %>">
+            --:--
+          </span>
+        </dd>
       </div>
-      <div class="stats-row">
-        <dt>Turno</dt>
-        <dd><%= room.current_pick_number %> / <%= Room::TOTAL_TURNS %></dd>
-      </div>
-      <div class="stats-row">
-        <dt>Da vez</dt>
-        <dd><%= room.current_room_player&.team_name %></dd>
-      </div>
-      <% if room.current_pick_expires_at.present? %>
-        <div class="stats-row">
-          <dt>Tempo</dt>
-          <dd>
-            <span data-controller="draft-timer"
-                  data-draft-timer-expires-at-value="<%= room.current_pick_expires_at.iso8601 %>">
-              --:--
-            </span>
-          </dd>
-        </div>
-      <% end %>
     <% end %>
-  </dl>
-</div>
+  <% end %>
+</dl>
 
 <% if room.draft_completed? %>
-  <div class="lobby-message lobby-message--info">
-    <p><strong>Draft concluído!</strong> <%= link_to "Iniciar Copa", tournament_room_path(room.code) %>.</p>
+  <div class="alert alert-success mt-3 mb-0">
+    <strong>Draft concluído!</strong> <%= link_to "Iniciar Copa", tournament_room_path(room.code), class: "alert-link" %>.
   </div>
 <% end %>

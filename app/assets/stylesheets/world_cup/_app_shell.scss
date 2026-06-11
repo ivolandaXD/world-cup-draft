@@ -1,0 +1,19 @@
+// App shell on top of Bootstrap dark theme
+body {
+  background:
+    radial-gradient(circle at top, #1d4d32 0%, transparent 45%),
+    linear-gradient(180deg, #0b1f14 0%, #07140d 100%);
+  background-attachment: fixed;
+}
+
+.navbar-brand:hover {
+  color: var(--bs-primary) !important;
+}
+
+.card {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.card-header {
+  font-weight: 700;
+}

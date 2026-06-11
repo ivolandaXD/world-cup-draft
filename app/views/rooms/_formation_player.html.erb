@@ -1,6 +1,4 @@
-<li class="formation-player-item">
-  <span class="formation-player-item__name"><%= room_player.team_name %></span>
-  <span class="formation-player-item__status">
-    <%= room_player_formation_status(room_player) %>
-  </span>
+<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center gap-2">
+  <span class="fw-semibold"><%= room_player.team_name %></span>
+  <span class="small text-body-secondary text-end"><%= room_player_formation_status(room_player) %></span>
 </li>

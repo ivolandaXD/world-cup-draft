@@ -1,14 +1,19 @@
-<article class="formation-card<%= " formation-card--selected" if selected %>">
-  <h3 class="formation-card__title"><%= name %></h3>
-  <ul class="formation-card__positions">
-    <% positions.each do |position, count| %>
-      <li><span><%= position %></span><strong><%= count %></strong></li>
-    <% end %>
-  </ul>
-  <%= button_to(selected ? "Trocar para #{name}" : "Escolher esta formação",
-        formation_room_path(room.code),
-        method: :post,
-        params: { formation: name },
-        class: "btn #{selected ? "btn--secondary" : "btn--primary"} btn--block",
-        form: selected ? {} : { data: { turbo_confirm: "Confirmar formação #{name}?" } }) %>
-</article>
+<div class="card<%= " border-primary" if selected %> h-100">
+  <div class="card-body d-flex flex-column">
+    <h3 class="h5 card-title"><%= name %></h3>
+    <ul class="list-unstyled small text-body-secondary mb-3 flex-grow-1">
+      <% positions.each do |position, count| %>
+        <li class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span><%= position %></span>
+          <strong class="text-body-emphasis"><%= count %></strong>
+        </li>
+      <% end %>
+    </ul>
+    <%= button_to(selected ? "Trocar para #{name}" : "Escolher esta formação",
+          formation_room_path(room.code),
+          method: :post,
+          params: { formation: name },
+          class: "btn #{selected ? "btn-outline-secondary" : "btn-primary"} w-100",
+          form: selected ? {} : { data: { turbo_confirm: "Confirmar formação #{name}?" } }) %>
+  </div>
+</div>

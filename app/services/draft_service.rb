@@ -1,4 +1,6 @@
 class DraftService
+  BOT_PICK_MAX_SECONDS = 5
+
   BOT_TEAM_NAMES = [
     "Brasil Legends", "Argentina Classics", "France Icons", "Germany Heroes",
     "Italy Masters", "Netherlands Stars", "Spain Tiki-Taka", "Portugal Icons",
@@ -27,6 +29,7 @@ class DraftService
 
         first_picker = picker_for_turn(room, 1)
         now = Time.current
+        pick_seconds = pick_window_seconds(first_picker, room)
 
         room.update!(
           status: :drafting,
@@ -36,11 +39,11 @@ class DraftService
           draft_started_at: now,
           draft_completed_at: nil,
           current_pick_started_at: now,
-          current_pick_expires_at: now + room.pick_time_seconds.seconds
+          current_pick_expires_at: now + pick_seconds.seconds
         )
 
         schedule_turn_jobs(room, 1)
-        room.broadcast_draft_updates
+        room.broadcast_draft_turn_change(next_picker: first_picker)
       end
 
       ServiceResult.success(room.reload)
@@ -78,22 +81,46 @@ class DraftService
       room.room_players.find_by!(draft_position: draft_position)
     end
 
+    def taken_normalized_names_in_room(room)
+      DraftedPlayer.where(room_id: room.id)
+        .joins(:football_player)
+        .distinct
+        .pluck("football_players.normalized_name")
+    end
+
     def available_players_for(room_player:, limit: 10)
       room = room_player.room
       taken_in_room = DraftedPlayer.where(room_id: room.id).select(:football_player_id)
-      taken_normalized = room_player.drafted_players.joins(:football_player).pluck("football_players.normalized_name")
+      taken_normalized = taken_normalized_names_in_room(room)
       remaining = FormationService.remaining_positions(room_player)
       needed_positions = remaining.select { |_, count| count.positive? }.keys
-      return FootballPlayer.none if needed_positions.empty?
+      return [] if needed_positions.empty?
 
-      FootballPlayer.where(position: needed_positions)
+      candidates = FootballPlayer.where(position: needed_positions)
         .where.not(id: taken_in_room)
         .where.not(normalized_name: taken_normalized)
-        .order(overall: :desc, name: :asc)
-        .limit(limit)
+        .order(Arel.sql("RANDOM()"))
+
+      unique_candidates_by_normalized_name(candidates, limit)
     end
 
-    def pick_players(room:, room_player:, football_player_ids:, auto_picked: false)
+    def process_turn_timeout(room:, expected_turn_number:)
+      room.reload
+      return ServiceResult.failure("O draft não está em andamento.") unless room.drafting?
+      return ServiceResult.failure("Turno inválido.") unless room.current_pick_number == expected_turn_number
+      return ServiceResult.failure("Turno já concluído.") if turn_completed?(room)
+
+      picker = current_picker(room)
+      unless picker&.bot?
+        if room.current_pick_expires_at.present? && room.current_pick_expires_at > Time.current + 2.seconds
+          return ServiceResult.failure("Tempo ainda não encerrou.")
+        end
+      end
+
+      auto_pick_current_turn(room: room)
+    end
+
+    def pick_players(room:, room_player:, football_player_ids: nil, picks: nil, auto_picked: false)
       return ServiceResult.failure("O draft não está em andamento.") unless room.drafting?
 
       room.with_lock do
@@ -109,28 +136,40 @@ class DraftService
         turn_number = room.current_pick_number
         round = turn_to_round(turn_number)
         expected_count = players_per_turn(round)
-        ids = Array(football_player_ids).map(&:to_i).uniq
 
-        return ServiceResult.failure("Selecione exatamente #{expected_count} jogador(es).") if ids.size != expected_count
+        normalized_picks = normalize_picks(picks, football_player_ids)
+        return ServiceResult.failure("Selecione exatamente #{expected_count} jogador(es).") if normalized_picks.size != expected_count
 
-        players = FootballPlayer.where(id: ids)
-        return ServiceResult.failure("Jogadores inválidos.") if players.size != ids.size
+        players = FootballPlayer.where(id: normalized_picks.map { |p| p[:football_player_id] })
+        return ServiceResult.failure("Jogadores inválidos.") if players.size != expected_count
 
-        unless players_eligible_for_turn?(room_player, players, room)
+        players_by_id = players.index_by(&:id)
+        ordered_players = normalized_picks.map { |p| players_by_id[p[:football_player_id].to_i] }
+
+        unless players_eligible_for_turn?(room_player, ordered_players, room)
           return ServiceResult.failure("Um ou mais jogadores não são elegíveis para esta escolha.")
         end
+
+        assignments = build_slot_assignments(
+          room_player: room_player,
+          players: ordered_players,
+          slot_keys: normalized_picks.pluck(:formation_slot),
+          auto_picked: auto_picked,
+          random_slots: auto_picked && normalized_picks.all? { |pick| pick[:formation_slot].blank? }
+        )
+        return ServiceResult.failure("Posições inválidas ou indisponíveis.") unless assignments
 
         create_drafted_players!(
           room: room,
           room_player: room_player,
-          football_players: players,
+          assignments: assignments,
           turn_number: turn_number,
           round: round,
           auto_picked: auto_picked
         )
 
         advance_turn!(room)
-        room.broadcast_draft_updates(current_room_player: room_player)
+        room.broadcast_draft_roster(room_player)
       end
 
       ServiceResult.success(room.reload)
@@ -147,7 +186,7 @@ class DraftService
 
       round = turn_to_round(room.current_pick_number)
       count = players_per_turn(round)
-      players = AutoPickService.call(room_player: picker, count: count)
+      players = AutoPickService.call(room_player: picker, count: count, from_available_pool: true)
       return ServiceResult.failure("Não há jogadores elegíveis suficientes.") if players.size < count
 
       pick_players(
@@ -159,6 +198,8 @@ class DraftService
     end
 
     def advance_turn!(room)
+      previous_picker = current_picker(room)
+
       if draft_finished?(room)
         room.update!(
           status: :draft_completed,
@@ -174,16 +215,22 @@ class DraftService
       next_turn = room.current_pick_number + 1
       next_picker = picker_for_turn(room, next_turn)
       now = Time.current
+      pick_seconds = pick_window_seconds(next_picker, room)
 
       room.update!(
         current_pick_number: next_turn,
         current_draft_round: turn_to_round(next_turn),
         current_room_player_id: next_picker.id,
         current_pick_started_at: now,
-        current_pick_expires_at: now + room.pick_time_seconds.seconds
+        current_pick_expires_at: now + pick_seconds.seconds
       )
 
       schedule_turn_jobs(room, next_turn)
+      room.broadcast_draft_turn_change(previous_picker: previous_picker, next_picker: next_picker)
+    end
+
+    def pick_window_seconds(picker, room)
+      picker&.bot? ? BOT_PICK_MAX_SECONDS : room.pick_time_seconds
     end
 
     def turn_completed?(room)
@@ -196,7 +243,7 @@ class DraftService
     end
 
     def players_eligible_for_turn?(room_player, players, room)
-      taken_normalized = room_player.drafted_players.joins(:football_player).pluck("football_players.normalized_name")
+      taken_normalized = taken_normalized_names_in_room(room)
       remaining = FormationService.remaining_positions(room_player)
       taken_in_room = DraftedPlayer.where(room_id: room.id).pluck(:football_player_id)
 
@@ -210,6 +257,17 @@ class DraftService
       end
 
       true
+    end
+
+    def unique_candidates_by_normalized_name(candidates, limit)
+      seen = {}
+      candidates.each do |player|
+        next if seen.key?(player.normalized_name)
+
+        seen[player.normalized_name] = player
+        break if seen.size >= limit
+      end
+      seen.values
     end
 
     private
@@ -243,13 +301,14 @@ class DraftService
       end
     end
 
-    def create_drafted_players!(room:, room_player:, football_players:, turn_number:, round:, auto_picked:)
-      football_players.each_with_index do |player, index|
+    def create_drafted_players!(room:, room_player:, assignments:, turn_number:, round:, auto_picked:)
+      assignments.each_with_index do |assignment, index|
         pick_number = next_global_pick_number(room)
         DraftedPlayer.create!(
           room: room,
           room_player: room_player,
-          football_player: player,
+          football_player: assignment[:football_player],
+          formation_slot: assignment[:formation_slot],
           draft_round: round,
           pick_number: pick_number,
           pick_position: index + 1,
@@ -259,17 +318,51 @@ class DraftService
       end
     end
 
+    def normalize_picks(picks, football_player_ids)
+      if picks.present?
+        Array(picks).map do |pick|
+          {
+            football_player_id: pick[:football_player_id] || pick["football_player_id"],
+            formation_slot: pick[:formation_slot] || pick["formation_slot"]
+          }
+        end
+      else
+        Array(football_player_ids).map { |id| { football_player_id: id, formation_slot: nil } }
+      end
+    end
+
+    def build_slot_assignments(room_player:, players:, slot_keys:, auto_picked:, random_slots:)
+      if auto_picked && slot_keys.all?(&:blank?)
+        return FormationLayoutService.assign_slots(room_player, players, random: random_slots)
+      end
+
+      return nil if slot_keys.any?(&:blank?)
+      return nil if slot_keys.uniq.size != slot_keys.size
+
+      players.each_with_index do |player, index|
+        slot_key = slot_keys[index]
+        return nil unless FormationLayoutService.slot_accepts_player?(room_player.formation, slot_key, player)
+        return nil if FormationLayoutService.occupied_slot_keys(room_player).include?(slot_key)
+      end
+
+      players.map.with_index do |player, index|
+        { football_player: player, formation_slot: slot_keys[index] }
+      end
+    end
+
     def next_global_pick_number(room)
       (DraftedPlayer.where(room_id: room.id).maximum(:pick_number) || 0) + 1
     end
 
     def schedule_turn_jobs(room, turn_number)
-      PickTimeoutJob.set(wait: room.pick_time_seconds.seconds).perform_later(room.id, turn_number)
-
       picker = picker_for_turn(room, turn_number)
+      timeout = pick_window_seconds(picker, room)
+
+      PickTimeoutJob.set(wait: timeout.seconds).perform_later(room.id, turn_number)
+
       return unless picker.bot?
 
-      BotPickJob.set(wait: rand(1..3).seconds).perform_later(room.id, turn_number)
+      BotPickJob.set(wait: rand(1..BOT_PICK_MAX_SECONDS).seconds).perform_later(room.id, turn_number)
     end
   end
 end

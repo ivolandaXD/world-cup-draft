@@ -1,0 +1,9 @@
+<% if picker&.bot? %>
+  <div class="alert alert-secondary mb-0">
+    Aguardando o bot <strong><%= picker.team_name %></strong> escolher.
+  </div>
+<% else %>
+  <div class="alert alert-secondary mb-0">
+    Aguardando <strong><%= picker&.team_name || "outro jogador" %></strong> escolher.
+  </div>
+<% end %>

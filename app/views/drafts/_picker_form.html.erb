@@ -1,0 +1,43 @@
+<% picks_this_turn = DraftService.players_per_turn(DraftService.current_round(room)) %>
+<% available = DraftService.available_players_for(room_player: current_room_player, limit: 10) %>
+
+<div class="alert alert-warning">
+  <strong>É sua vez!</strong> Escolha <strong><%= picks_this_turn %></strong> jogador(es) e posicione no campo.
+</div>
+
+<%= form_with url: draft_pick_room_path(room.code), method: :post,
+      data: { draft_pitch_target: "form" } do %>
+  <div data-draft-pitch-target="pickFields"></div>
+
+  <ul class="list-group mb-3 draft-players-list draft-players-list--pick">
+    <% available.each do |player| %>
+      <li class="list-group-item p-0 border-secondary-subtle draft-player-option">
+        <button type="button"
+                class="draft-player-option__pick-btn list-group-item list-group-item-action"
+                data-draft-pitch-target="playerButton"
+                data-player-id="<%= player.id %>"
+                data-player-name="<%= player.name %>"
+                data-player-position="<%= player.position %>"
+                data-player-overall="<%= player.overall %>"
+                data-action="click->draft-pitch#selectPlayer">
+          <span class="draft-player-option__body d-flex flex-column align-items-start w-100">
+            <strong><%= player.name %></strong>
+            <span class="draft-player-option__meta small text-body-secondary">
+              <%= player.country %> · <%= player.world_cup_year %> · <%= player.position %>
+            </span>
+            <span class="draft-player-option__overall badge text-bg-warning mt-1">OVR <%= player.overall %></span>
+          </span>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if available.none? %>
+    <p class="text-center text-body-secondary py-3">Nenhum jogador elegível disponível.</p>
+  <% end %>
+
+  <%= submit_tag "Confirmar escolha",
+        class: "btn btn-primary w-100",
+        disabled: true,
+        data: { draft_pitch_target: "submit", turbo_submits_with: "Confirmando..." } %>
+<% end %>

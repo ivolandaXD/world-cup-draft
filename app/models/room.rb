@@ -83,30 +83,66 @@ class Room < ApplicationRecord
     )
   end
 
-  def broadcast_draft_updates(current_room_player: nil)
-    broadcast_replace_to(
+  def broadcast_draft_updates
+    broadcast_update_to(
       [ self, :draft ],
       target: "draft_status",
       partial: "drafts/draft_status",
-      locals: { room: self, current_room_player: current_room_player }
+      locals: { room: self, current_room_player: nil }
     )
-    broadcast_replace_to(
-      [ self, :draft ],
-      target: "draft_board",
-      partial: "drafts/draft_board",
-      locals: { room: self, current_room_player: current_room_player }
-    )
-    broadcast_replace_to(
-      [ self, :draft ],
-      target: "draft_actions",
-      partial: "drafts/draft_actions",
-      locals: { room: self, current_room_player: current_room_player }
-    )
-    broadcast_replace_to(
-      [ self, :draft ],
+  end
+
+  def broadcast_draft_turn_change(previous_picker: nil, next_picker:)
+    broadcast_draft_updates
+    broadcast_draft_picker_forms(next_picker: next_picker)
+  end
+
+  def broadcast_draft_picker_forms(next_picker:)
+    human_players.find_each do |human|
+      interactive = next_picker&.human? && human.id == next_picker.id
+
+      if interactive
+        broadcast_update_to(
+          [ self, :draft, human ],
+          target: "draft_picker_form",
+          partial: "drafts/picker_form",
+          locals: { room: self, current_room_player: human }
+        )
+        broadcast_update_to(
+          [ self, :draft, human ],
+          target: "draft_board",
+          partial: "drafts/draft_board_empty"
+        )
+      else
+        broadcast_update_to(
+          [ self, :draft, human ],
+          target: "draft_picker_form",
+          partial: "drafts/picker_form_waiting",
+          locals: { picker: next_picker }
+        )
+        broadcast_update_to(
+          [ self, :draft, human ],
+          target: "draft_board",
+          partial: "drafts/draft_board",
+          locals: { room: self, current_room_player: human }
+        )
+      end
+
+      broadcast_update_to(
+        [ self, :draft, human ],
+        target: "current_roster",
+        partial: "drafts/current_roster",
+        locals: { room: self, current_room_player: human }
+      )
+    end
+  end
+
+  def broadcast_draft_roster(room_player)
+    broadcast_update_to(
+      [ self, :draft, room_player ],
       target: "current_roster",
       partial: "drafts/current_roster",
-      locals: { room: self, current_room_player: current_room_player }
+      locals: { room: self, current_room_player: room_player }
     )
   end
 

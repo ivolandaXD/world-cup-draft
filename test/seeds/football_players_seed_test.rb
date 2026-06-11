@@ -12,7 +12,7 @@ class FootballPlayersSeedTest < ActiveSupport::TestCase
 
     assert rows.size >= 390
 
-    by_position = rows.group_by { |row| row[:position] }.transform_values(&:size)
+    by_position = rows.group_by { |row| row[:position].to_s.upcase }.transform_values(&:size)
     assert by_position.fetch("GK", 0) >= 50
     assert by_position.fetch("DEF", 0) >= 120
     assert by_position.fetch("MID", 0) >= 120

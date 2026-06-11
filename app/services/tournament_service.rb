@@ -91,23 +91,7 @@ class TournamentService
         end
         next if error
 
-        case stage
-        when "group_round_3"
-          create_round_of_16_matches!(tournament)
-        when "round_of_16"
-          create_knockout_round!(tournament, "quarter_finals", 4)
-        when "quarter_finals"
-          create_knockout_round!(tournament, "semi_finals", 2)
-        when "semi_finals"
-          create_knockout_round!(tournament, "final", 1)
-        when "final"
-          finalize_tournament!(tournament)
-        end
-
-        unless stage == "final"
-          tournament.update!(current_stage: STAGE_FLOW.fetch(stage))
-        end
-
+        complete_stage!(tournament, stage)
         tournament.broadcast_tournament_updates
       end
 
@@ -116,6 +100,29 @@ class TournamentService
       ServiceResult.success(tournament.reload)
     rescue ActiveRecord::RecordInvalid => e
       ServiceResult.failure(e.record.errors.full_messages.to_sentence, record: e.record)
+    end
+
+    def complete_stage!(tournament, stage)
+      case stage
+      when "group_round_3"
+        create_round_of_16_matches!(tournament)
+      when "round_of_16"
+        create_knockout_round!(tournament, "quarter_finals", 4)
+      when "quarter_finals"
+        create_knockout_round!(tournament, "semi_finals", 2)
+      when "semi_finals"
+        create_knockout_round!(tournament, "final", 1)
+      when "final"
+        finalize_tournament!(tournament)
+      end
+
+      unless stage == "final"
+        tournament.update!(current_stage: STAGE_FLOW.fetch(stage))
+      end
+    end
+
+    def human_player_ids(room)
+      room.human_players.pluck(:id)
     end
 
     def stage_label(stage)

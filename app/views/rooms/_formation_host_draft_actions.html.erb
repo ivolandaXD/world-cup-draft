@@ -1,7 +1,7 @@
 <%= button_to "Iniciar draft",
       draft_start_room_path(room.code),
       method: :post,
-      class: "btn btn--primary btn--block",
+      class: "btn btn-primary w-100",
       data: {
         turbo_confirm: "Iniciar o draft? Bots serão adicionados até completar #{Room::TOURNAMENT_SIZE} times.",
         turbo_submits_with: "Iniciando..."

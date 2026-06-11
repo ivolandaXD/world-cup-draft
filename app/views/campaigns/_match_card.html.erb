@@ -1,0 +1,57 @@
+<% perspective = CampaignService.match_perspective(match, room_player) %>
+<% playing = local_assigns.fetch(:playing, false) %>
+<% events = campaign_match_events(match) %>
+
+<%= tag.article class: [
+      "campaign-match card border-dark border-opacity-10 shadow-sm",
+      ("campaign-match--mine border-primary border-2" if perspective[:mine]),
+      ("campaign-match--live" if playing)
+    ].compact.join(" "),
+      data: {
+        controller: "match-playback",
+        match_playback_events_value: events,
+        match_playback_home_team_id_value: match.home_room_player_id,
+        match_playback_final_home_value: match.home_score,
+        match_playback_final_away_value: match.away_score,
+        match_playback_autoplay_value: playing,
+        match_playback_home_name_value: match.home_room_player.team_name,
+        match_playback_away_name_value: match.away_room_player.team_name
+      } do %>
+
+  <div class="card-body p-3 p-md-4">
+    <header class="campaign-match__top d-flex flex-wrap align-items-center gap-2 mb-3">
+      <span class="badge text-bg-secondary campaign-match__stage"><%= campaign_match_stage_label(match) %></span>
+      <span class="badge text-bg-danger campaign-match__live-badge" data-match-playback-target="liveBadge" hidden>Ao vivo</span>
+      <button type="button" class="btn btn-link btn-sm ms-auto p-0 campaign-match__replay" data-match-playback-target="replayButton" data-action="match-playback#replay" hidden>
+        Rever jogo
+      </button>
+    </header>
+
+    <div class="campaign-match__scoreboard row align-items-center g-2 text-center mb-3">
+      <div class="col campaign-match__team campaign-match__team--home text-md-end">
+        <span class="campaign-match__team-name fw-semibold d-block"><%= match.home_room_player.team_name %></span>
+        <% if match.home_room_player.bot? %><span class="badge text-bg-light text-dark campaign-match__bot">Bot</span><% end %>
+      </div>
+
+      <div class="col-auto campaign-match__center">
+        <span class="campaign-match__score display-6 fw-bold font-monospace d-block lh-1" data-match-playback-target="score">0 - 0</span>
+        <span class="campaign-match__clock small text-secondary" data-match-playback-target="clock">0'</span>
+      </div>
+
+      <div class="col campaign-match__team campaign-match__team--away text-md-start">
+        <span class="campaign-match__team-name fw-semibold d-block"><%= match.away_room_player.team_name %></span>
+        <% if match.away_room_player.bot? %><span class="badge text-bg-light text-dark campaign-match__bot">Bot</span><% end %>
+      </div>
+    </div>
+
+    <div class="campaign-match__progress progress mb-3" style="height: 4px;" aria-hidden="true">
+      <div class="campaign-match__progress-bar progress-bar bg-danger" data-match-playback-target="progressBar" style="width: 0%"></div>
+    </div>
+
+    <div class="campaign-match__timeline">
+      <p class="campaign-match__timeline-title small text-uppercase fw-bold text-secondary mb-2">Lance a lance</p>
+      <ul class="list-unstyled small mb-0 campaign-match__events" data-match-playback-target="events"></ul>
+      <p class="campaign-match__empty text-secondary small mb-0" data-match-playback-target="emptyState" hidden>Partida terminou sem gols.</p>
+    </div>
+  </div>
+<% end %>

@@ -1,7 +1,9 @@
-<li class="player-item">
-  <span class="player-item__name"><%= room_player.name %></span>
-  <span class="player-item__team"><%= room_player.team_name %></span>
+<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center gap-2">
+  <div class="min-w-0">
+    <div class="fw-semibold"><%= room_player.name %></div>
+    <div class="small text-body-secondary"><%= room_player.team_name %></div>
+  </div>
   <% if room_player.is_host? %>
-    <span class="badge badge--host">Host</span>
+    <span class="badge text-bg-warning">Host</span>
   <% end %>
 </li>

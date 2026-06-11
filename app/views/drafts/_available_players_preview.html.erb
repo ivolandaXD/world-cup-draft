@@ -1,0 +1,26 @@
+<p class="form-text mb-2">
+  Opções de <strong><%= picker.team_name %></strong>
+  <% if picker.bot? %>
+    (bot escolhe em até <%= DraftService::BOT_PICK_MAX_SECONDS %>s)
+  <% end %>
+</p>
+
+<ul class="list-group draft-players-list draft-players-list--preview">
+  <% available_players.each do |player| %>
+    <li class="list-group-item draft-player-option draft-player-option--readonly">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <strong><%= player.name %></strong>
+          <div class="small text-body-secondary">
+            <%= player.country %> · <%= player.world_cup_year %> · <%= player.position %>
+          </div>
+        </div>
+        <span class="badge text-bg-warning">OVR <%= player.overall %></span>
+      </div>
+    </li>
+  <% end %>
+</ul>
+
+<% if available_players.none? %>
+  <p class="text-center text-body-secondary py-3 mb-0">Nenhum jogador elegível disponível.</p>
+<% end %>

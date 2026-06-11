@@ -15,6 +15,7 @@ module ActiveSupport
     include DraftCompletedRoomHelper
     include CompletedTournamentHelper
     include RoomTestHelpers
+    include FormationSlotTestHelper
 
     setup do
       FootballPlayerTestPool.ensure!

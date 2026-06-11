@@ -21,7 +21,7 @@ module FootballPlayersSeed
       player.assign_attributes(
         name: attrs[:name],
         country: attrs[:country],
-        position: attrs[:position],
+        position: attrs[:position].to_s.upcase,
         overall: attrs[:overall]
       )
 

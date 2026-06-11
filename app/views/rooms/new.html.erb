@@ -1,39 +1,44 @@
 <% content_for :title, "Criar sala · World Cup Draft" %>
 
-<section class="page-header">
-  <h1>Criar sala</h1>
-  <p>Configure a sala e entre como host para convidar seus amigos.</p>
-</section>
+<%= render "shared/page_header",
+      title: "Criar sala",
+      subtitle: "Configure a sala e entre como host para convidar seus amigos." %>
 
-<%= form_with model: @room, url: rooms_path, class: "form-card" do |f| %>
-  <div class="form-group">
-    <%= f.label :name, "Nome da sala" %>
-    <%= f.text_field :name, required: true, placeholder: "Copa com os amigos" %>
-  </div>
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <%= form_with model: @room, url: rooms_path, class: "card border-secondary-subtle" do |f| %>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= f.label :name, "Nome da sala", class: "form-label" %>
+          <%= f.text_field :name, required: true, placeholder: "Copa com os amigos", class: "form-control" %>
+        </div>
 
-  <div class="form-group">
-    <%= label_tag "room_player_name", "Seu nome" %>
-    <%= text_field_tag "room[player_name]", params.dig(:room, :player_name), required: true, placeholder: "Gabriel" %>
-  </div>
+        <div class="mb-3">
+          <%= label_tag "room_player_name", "Seu nome", class: "form-label" %>
+          <%= text_field_tag "room[player_name]", params.dig(:room, :player_name), required: true, placeholder: "Gabriel", class: "form-control" %>
+        </div>
 
-  <div class="form-group">
-    <%= f.label :max_human_players, "Máximo de jogadores humanos" %>
-    <%= f.select :max_human_players, (2..8).to_a, {}, required: true %>
-  </div>
+        <div class="mb-3">
+          <%= f.label :max_human_players, "Máximo de jogadores humanos", class: "form-label" %>
+          <%= f.select :max_human_players, (2..8).to_a, {}, required: true, class: "form-select" %>
+        </div>
 
-  <div class="form-group">
-    <%= f.label :pick_time_seconds, "Tempo por pick (segundos)" %>
-    <%= f.select :pick_time_seconds, Room::PICK_TIMES.map { |t| [ "#{t}s", t ] }, {}, required: true %>
-  </div>
+        <div class="mb-3">
+          <%= f.label :pick_time_seconds, "Tempo por pick (segundos)", class: "form-label" %>
+          <%= f.select :pick_time_seconds, Room::PICK_TIMES.map { |t| [ "#{t}s", t ] }, {}, required: true, class: "form-select" %>
+        </div>
 
-  <div class="form-group">
-    <%= f.label :password, "Senha da sala (opcional)" %>
-    <%= f.password_field :password, placeholder: "Deixe em branco para sala pública" %>
-    <p class="form-hint">Se informada, a sala será privada.</p>
-  </div>
+        <div class="mb-4">
+          <%= f.label :password, "Senha da sala (opcional)", class: "form-label" %>
+          <%= f.password_field :password, placeholder: "Deixe em branco para sala pública", class: "form-control" %>
+          <div class="form-text">Se informada, a sala será privada.</div>
+        </div>
 
-  <div class="form-actions">
-    <%= f.submit "Criar sala", class: "btn btn--primary btn--lg" %>
-    <%= link_to "Voltar", root_path, class: "btn btn--secondary" %>
+        <div class="d-flex flex-wrap gap-2">
+          <%= f.submit "Criar sala", class: "btn btn-primary btn-lg" %>
+          <%= link_to "Voltar", root_path, class: "btn btn-outline-secondary btn-lg" %>
+        </div>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>

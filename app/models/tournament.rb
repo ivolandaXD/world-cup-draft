@@ -53,4 +53,61 @@ class Tournament < ApplicationRecord
       locals: { room: room, tournament: self }
     )
   end
+
+  def broadcast_campaign_updates(payload)
+    reload
+    room.human_players.find_each do |room_player|
+      broadcast_update_to(
+        [ room, :campaign, room_player ],
+        target: "campaign_actions",
+        partial: "campaigns/actions",
+        locals: { room: room, tournament: self, current_room_player: room_player }
+      )
+
+      if payload.match
+        broadcast_append_to(
+          [ room, :campaign, room_player ],
+          target: "campaign_feed",
+          partial: "campaigns/match_card",
+          locals: {
+            match: payload.match,
+            room_player: room_player,
+            playing: true
+          }
+        )
+      end
+
+      if payload.stage_completed
+        if payload.completed_stage.start_with?("group_")
+          broadcast_replace_to(
+            [ room, :campaign, room_player ],
+            target: "campaign_groups",
+            partial: "campaigns/groups_grid",
+            locals: {
+              group_snapshots: payload.group_snapshots,
+              room_player: room_player,
+              title: "Classificação dos grupos"
+            }
+          )
+        end
+
+        broadcast_append_to(
+          [ room, :campaign, room_player ],
+          target: "campaign_feed",
+          partial: "campaigns/round_banner",
+          locals: {
+            completed_stage: payload.completed_stage
+          }
+        )
+      end
+
+      if payload.tournament_completed
+        broadcast_action_to(
+          [ room, :campaign, room_player ],
+          action: :redirect,
+          attributes: { url: Rails.application.routes.url_helpers.result_room_path(room.code) }
+        )
+      end
+    end
+  end
 end

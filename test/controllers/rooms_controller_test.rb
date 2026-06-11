@@ -45,7 +45,7 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     post formation_room_path(room.code), params: { formation: "9-9-9" }
 
     assert_response :unprocessable_entity
-    assert_select ".flash--alert", /Formação inválida/
+    assert_select ".alert", /Formação inválida/
   end
 
   test "guest is redirected to join when accessing formation without session" do

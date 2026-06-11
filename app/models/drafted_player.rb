@@ -7,12 +7,15 @@ class DraftedPlayer < ApplicationRecord
   validates :pick_number, presence: true
   validates :pick_position, presence: true, inclusion: { in: 1..2 }
   validates :turn_number, presence: true
+  validates :formation_slot, presence: true
 
   validate :room_player_belongs_to_room
   validate :max_eleven_players_per_room_player, on: :create
   validate :unique_normalized_name_in_roster, on: :create
   validate :position_limit_for_formation, on: :create
   validate :football_player_not_taken_in_room, on: :create
+  validate :formation_slot_valid, on: :create
+  validate :formation_slot_unique_per_roster, on: :create
 
   private
 
@@ -55,6 +58,26 @@ class DraftedPlayer < ApplicationRecord
 
     if DraftedPlayer.where(room_id: room_id, football_player_id: football_player_id).where.not(id: id).exists?
       errors.add(:football_player, "já foi escolhido nesta sala")
+    end
+  end
+
+  def formation_slot_valid
+    return unless room_player&.formation && formation_slot && football_player
+
+    slot = FormationLayoutService.slot_for(room_player.formation, formation_slot)
+    errors.add(:formation_slot, "não existe nesta formação") unless slot
+    return unless slot
+
+    if slot.position != football_player.position
+      errors.add(:formation_slot, "não aceita jogadores #{football_player.position}")
+    end
+  end
+
+  def formation_slot_unique_per_roster
+    return unless room_player && formation_slot
+
+    if room_player.drafted_players.where.not(id: id).where(formation_slot: formation_slot).exists?
+      errors.add(:formation_slot, "já está ocupada no elenco")
     end
   end
 end

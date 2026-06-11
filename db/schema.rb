@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_11_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_11_165755) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,6 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_11_130000) do
     t.datetime "created_at", null: false
     t.integer "draft_round", null: false
     t.bigint "football_player_id", null: false
+    t.string "formation_slot"
     t.integer "pick_number", null: false
     t.integer "pick_position", null: false
     t.bigint "room_id", null: false
@@ -30,6 +31,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_11_130000) do
     t.index ["room_id", "pick_number"], name: "index_drafted_players_on_room_id_and_pick_number", unique: true
     t.index ["room_id", "turn_number", "room_player_id", "pick_position"], name: "index_drafted_players_on_room_turn_player_position", unique: true
     t.index ["room_id"], name: "index_drafted_players_on_room_id"
+    t.index ["room_player_id", "formation_slot"], name: "index_drafted_players_on_room_player_and_formation_slot", unique: true
     t.index ["room_player_id"], name: "index_drafted_players_on_room_player_id"
   end
 

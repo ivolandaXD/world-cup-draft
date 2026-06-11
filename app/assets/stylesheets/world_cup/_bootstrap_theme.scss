@@ -1,0 +1,35 @@
+// World Cup Draft — Bootstrap theme overrides (must load before Bootstrap components)
+
+$primary: #2ecc71;
+$secondary: #f1c40f;
+$success: #27ae60;
+$danger: #e74c3c;
+$warning: #f39c12;
+$info: #3498db;
+$light: #f4f7f5;
+$dark: #07140d;
+
+$body-bg: #0b1f14;
+$body-color: #f4f7f5;
+$border-color: #2a5c3f;
+
+$font-family-sans-serif: "Segoe UI", system-ui, -apple-system, sans-serif;
+$border-radius: 12px;
+$border-radius-lg: 14px;
+$border-radius-sm: 8px;
+
+$link-color: $primary;
+$link-hover-color: #1fa85a;
+
+$card-bg: #163222;
+$card-border-color: $border-color;
+$card-cap-bg: rgba(255, 255, 255, 0.04);
+
+$input-bg: rgba(0, 0, 0, 0.2);
+$input-border-color: $border-color;
+$input-color: $body-color;
+
+$btn-font-weight: 700;
+
+$enable-shadows: true;
+$enable-gradients: false;

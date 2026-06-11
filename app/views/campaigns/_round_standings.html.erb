@@ -1,0 +1,13 @@
+<% group_final = completed_stage == "group_round_3" %>
+
+<section class="campaign-round mt-4">
+  <header class="campaign-round__header mb-3">
+    <h2 class="h5 fw-bold mb-1"><%= campaign_stage_label(completed_stage) %></h2>
+    <p class="small text-secondary mb-0">Rodada concluída. Confira como ficaram os grupos.</p>
+  </header>
+
+  <%= render "campaigns/groups_grid",
+        group_snapshots: group_snapshots,
+        room_player: room_player,
+        final: group_final %>
+</section>

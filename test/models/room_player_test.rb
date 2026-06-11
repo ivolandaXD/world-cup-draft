@@ -62,4 +62,26 @@ class RoomPlayerTest < ActiveSupport::TestCase
     assert_not extra.valid?
     assert_includes extra.errors[:base], "A sala já está cheia."
   end
+
+  test "attack and defense ratings average position groups" do
+    player = @room.room_players.create!(name: "Manager", kind: :human, is_host: true, formation: "4-3-3")
+    att = FootballPlayer.create!(name: "Striker", country: "Brazil", world_cup_year: 1970, position: "ATT", overall: 90)
+    mid = FootballPlayer.create!(name: "Mid", country: "Brazil", world_cup_year: 1970, position: "MID", overall: 80)
+    def_player = FootballPlayer.create!(name: "Def", country: "Brazil", world_cup_year: 1970, position: "DEF", overall: 70)
+
+    [ [ att, "pe" ], [ mid, "vol" ], [ def_player, "ld" ] ].each_with_index do |(football_player, slot), index|
+      player.drafted_players.create!(
+        room: @room,
+        football_player: football_player,
+        formation_slot: slot,
+        draft_round: 1,
+        pick_number: index + 1,
+        pick_position: 1,
+        turn_number: index + 1
+      )
+    end
+
+    assert_equal 85, player.attack_rating
+    assert_equal 70, player.defense_rating
+  end
 end

@@ -1,8 +1,6 @@
-<div class="lobby-message lobby-message--info champion-card">
-  <p class="champion-card__title">Campeão</p>
-  <p class="champion-card__name"><%= tournament.champion_room_player&.team_name %></p>
-  <p class="form-hint">
-    Vice: <strong><%= tournament.runner_up_room_player&.team_name %></strong>
-  </p>
-  <%= link_to "Ver resultado final", result_room_path(tournament.room.code), class: "btn btn--primary btn--block" %>
+<div class="alert alert-success text-center mb-4">
+  <p class="small text-uppercase fw-bold mb-1">Campeão</p>
+  <p class="display-6 fw-bold mb-2"><%= tournament.champion_room_player&.team_name %></p>
+  <p class="mb-3">Vice: <strong><%= tournament.runner_up_room_player&.team_name %></strong></p>
+  <%= link_to "Ver resultado final", result_room_path(tournament.room.code), class: "btn btn-primary w-100" %>
 </div>

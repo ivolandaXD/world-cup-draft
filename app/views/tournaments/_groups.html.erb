@@ -1,5 +1,7 @@
-<div class="teams-grid">
+<div class="row row-cols-1 row-cols-lg-2 g-4">
   <% tournament.tournament_groups.order(:name).each do |group| %>
-    <%= render "tournaments/group", group: group %>
+    <div class="col">
+      <%= render "tournaments/group", group: group %>
+    </div>
   <% end %>
 </div>

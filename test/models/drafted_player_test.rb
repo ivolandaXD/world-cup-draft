@@ -21,6 +21,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room_player,
       football_player: @gk,
+      formation_slot: formation_slot_for("4-3-3", "GK"),
       draft_round: 1,
       pick_number: 1,
       pick_position: 1,
@@ -31,7 +32,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room.room_players.create!(name: "Other", kind: :bot, formation: "4-4-2", draft_position: 2),
       football_player: @gk,
-      draft_round: 1,
+      formation_slot: formation_slot_for("4-4-2", "GK"),
       pick_number: 2,
       pick_position: 1,
       turn_number: 2
@@ -46,6 +47,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room_player,
       football_player: @att,
+      formation_slot: formation_slot_for("4-3-3", "ATT", 0),
       draft_round: 1,
       pick_number: 1,
       pick_position: 1,
@@ -56,7 +58,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room_player,
       football_player: @att_alt,
-      draft_round: 1,
+      formation_slot: formation_slot_for("4-3-3", "ATT", 1),
       pick_number: 2,
       pick_position: 2,
       turn_number: 1
@@ -79,6 +81,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
         room: @room,
         room_player: @room_player,
         football_player: defender,
+        formation_slot: formation_slot_for("4-3-3", "DEF", index),
         draft_round: 1,
         pick_number: index + 1,
         pick_position: 1,
@@ -90,7 +93,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room_player,
       football_player: @def,
-      draft_round: 1,
+      formation_slot: formation_slot_for("4-3-3", "MID"),
       pick_number: 10,
       pick_position: 1,
       turn_number: 10
@@ -101,19 +104,20 @@ class DraftedPlayerTest < ActiveSupport::TestCase
   end
 
   test "prevents more than eleven players per roster" do
-    positions = %w[GK DEF DEF DEF DEF MID MID MID ATT ATT ATT]
-    positions.each_with_index do |position, index|
+    slots = FormationLayoutService.slots_for("4-3-3")
+    slots.each_with_index do |slot, index|
       player = FootballPlayer.create!(
         name: "Player #{index}",
         country: "Brazil",
         world_cup_year: 1982,
-        position: position,
+        position: slot.position,
         overall: 70 + index
       )
       DraftedPlayer.create!(
         room: @room,
         room_player: @room_player,
         football_player: player,
+        formation_slot: slot.key,
         draft_round: 1,
         pick_number: index + 1,
         pick_position: 1,
@@ -125,7 +129,7 @@ class DraftedPlayerTest < ActiveSupport::TestCase
       room: @room,
       room_player: @room_player,
       football_player: @gk,
-      draft_round: 6,
+      formation_slot: "gol",
       pick_number: 12,
       pick_position: 1,
       turn_number: 12

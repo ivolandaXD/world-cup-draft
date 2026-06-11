@@ -23,6 +23,8 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 gem "redis", ">= 4.0.1"
 gem "sidekiq", "~> 7.3"
+# Sidekiq 7.3 scheduler breaks with connection_pool 3.x (ArgumentError on pop)
+gem "connection_pool", "< 3"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
@@ -61,3 +63,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+gem "bootstrap", "~> 5.3"
+gem "dartsass-rails", "~> 0.5.1"

@@ -1,0 +1,19 @@
+<% if tournament&.active? %>
+  <% if current_room_player&.is_host? %>
+    <%= button_to campaign_reveal_button_label(tournament),
+          campaign_reveal_room_path(room.code),
+          method: :post,
+          class: "btn btn-danger btn-lg px-4 shadow-sm",
+          form: { class: "campaign-actions__form d-grid" },
+          data: { turbo_submits_with: "Revelando..." } %>
+  <% else %>
+    <div class="alert alert-secondary mb-0" role="status">
+      Aguardando o criador da sala revelar o próximo jogo.
+    </div>
+  <% end %>
+<% elsif tournament&.completed? %>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <p class="mb-0 text-body-secondary">Copa concluída!</p>
+    <%= link_to "Ver resultado", result_room_path(room.code), class: "btn btn-primary" %>
+  </div>
+<% end %>

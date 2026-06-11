@@ -27,7 +27,7 @@ class TournamentsController < ApplicationController
     result = TournamentService.create_for_room(room: @room)
 
     if result.success?
-      redirect_to tournament_room_path(@room.code), notice: "Copa do Mundo iniciada!"
+      redirect_to campaign_room_path(@room.code), notice: "Copa do Mundo iniciada!"
     else
       redirect_to tournament_room_path(@room.code), alert: result.error
     end
@@ -48,9 +48,9 @@ class TournamentsController < ApplicationController
     result = TournamentService.advance!(tournament: tournament)
 
     if result.success?
-      redirect_to tournament_room_path(@room.code), notice: "Etapa simulada: #{TournamentService.stage_label(result.record.current_stage)}"
+      redirect_to campaign_room_path(@room.code), notice: "Etapa simulada: #{TournamentService.stage_label(result.record.current_stage)}"
     else
-      redirect_to tournament_room_path(@room.code), alert: result.error
+      redirect_to campaign_room_path(@room.code), alert: result.error
     end
   end
 

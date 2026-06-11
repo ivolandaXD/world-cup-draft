@@ -1,29 +1,37 @@
 <% if room.ready_for_draft? %>
   <% if current_room_player.formation_selected? %>
-    <div class="formation-selected-card">
-      <p class="formation-selected-card__label">Sua formação</p>
-      <p class="formation-selected-card__value"><%= current_room_player.formation %></p>
-      <p class="formation-selected-card__positions"><%= formation_positions_text(current_room_player.formation) %></p>
+    <div class="card border-primary mb-3">
+      <div class="card-body">
+        <p class="small text-body-secondary mb-1">Sua formação</p>
+        <p class="display-6 fw-bold mb-1"><%= current_room_player.formation %></p>
+        <p class="small text-body-secondary mb-0"><%= formation_positions_text(current_room_player.formation) %></p>
+      </div>
     </div>
-    <p class="form-hint">As formações estão bloqueadas. Aguarde a próxima fase.</p>
+    <p class="form-text">As formações estão bloqueadas. Aguarde a próxima fase.</p>
   <% end %>
 <% elsif current_room_player.formation_selected? %>
-  <div class="formation-selected-card">
-    <p class="formation-selected-card__label">Formação escolhida</p>
-    <p class="formation-selected-card__value"><%= current_room_player.formation %></p>
-    <p class="formation-selected-card__positions"><%= formation_positions_text(current_room_player.formation) %></p>
+  <div class="card border-primary mb-3">
+    <div class="card-body">
+      <p class="small text-body-secondary mb-1">Formação escolhida</p>
+      <p class="display-6 fw-bold mb-1"><%= current_room_player.formation %></p>
+      <p class="small text-body-secondary mb-0"><%= formation_positions_text(current_room_player.formation) %></p>
+    </div>
   </div>
-  <p class="form-hint">Aguardando os demais jogadores. Você pode escolher outra formação abaixo.</p>
+  <p class="form-text mb-3">Aguardando os demais jogadores. Você pode escolher outra formação abaixo.</p>
 
-  <div class="formation-grid">
+  <div class="row row-cols-1 row-cols-md-2 g-3">
     <% formations.each do |name, positions| %>
-      <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: current_room_player.formation == name %>
+      <div class="col">
+        <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: current_room_player.formation == name %>
+      </div>
     <% end %>
   </div>
 <% else %>
-  <div class="formation-grid">
+  <div class="row row-cols-1 row-cols-md-2 g-3">
     <% formations.each do |name, positions| %>
-      <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: false %>
+      <div class="col">
+        <%= render "rooms/formation_card", name: name, positions: positions, room: room, selected: false %>
+      </div>
     <% end %>
   </div>
 <% end %>

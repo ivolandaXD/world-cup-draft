@@ -9,6 +9,7 @@ Jogo multiplayer de navegador: monte seu time com lendas das Copas do Mundo, dis
 - Redis
 - Sidekiq
 - Turbo + Stimulus + Importmap
+- **Bootstrap 5** + Dart Sass (`dartsass-rails`)
 - ActionCable (Turbo Streams)
 - Docker
 
@@ -26,13 +27,38 @@ Jogo multiplayer de navegador: monte seu time com lendas das Copas do Mundo, dis
 bundle install
 bin/rails db:prepare
 bin/rails db:seed
+bin/rails dartsass:build   # compila Bootstrap + CSS customizado
 redis-server   # em outro terminal, se não estiver rodando
+bin/rails server
+```
+
+Recomendado em dev (Rails + watcher de CSS + Sidekiq opcional):
+
+```bash
 bin/dev
 ```
 
+O `Procfile.dev` inclui `css: bin/rails dartsass:watch` — alterações em `app/assets/stylesheets/` recompilam automaticamente.
+
+### Frontend
+
+- **Bootstrap 5** — grid, botões, alerts, navbar, cards, etc.
+- **Tema** — variáveis em `app/assets/stylesheets/world_cup/_bootstrap_theme.scss` (verde Copa)
+- **CSS customizado** — `app/assets/stylesheets/world_cup/_custom.scss` (draft, campanha, box score…)
+- **Entrada SCSS** — `app/assets/stylesheets/application.scss` → gera `app/assets/builds/application.css`
+
+Novas telas: prefira classes Bootstrap (`btn btn-primary`, `row`, `col`, `card`, `alert`…). Estilos específicos do jogo ficam no partial SCSS ou em `_custom.scss`.
+
 Acesse http://localhost:3000
 
-`bin/dev` sobe o servidor Rails e o Sidekiq via Foreman.
+Em desenvolvimento, jobs do draft (bots e auto pick) rodam no **mesmo processo** do Rails (`ACTIVE_JOB_ADAPTER=async`, padrão). **Não precisa** do Sidekiq só para testar localmente.
+
+Opcional — simular produção com Sidekiq:
+
+```bash
+redis-server
+ACTIVE_JOB_ADAPTER=sidekiq bin/dev   # Rails + Sidekiq via Foreman
+```
 
 ### Reset completo
 

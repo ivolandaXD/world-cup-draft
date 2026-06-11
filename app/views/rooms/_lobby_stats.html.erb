@@ -1,24 +1,16 @@
-<div class="stats-card" id="lobby_stats">
-  <dl class="stats-list">
-    <div class="stats-row">
-      <dt>Tipo</dt>
-      <dd><%= room.public_room? ? "Pública" : "Privada" %></dd>
-    </div>
-    <div class="stats-row">
-      <dt>Status</dt>
-      <dd><%= lobby_status_label(room) %></dd>
-    </div>
-    <div class="stats-row">
-      <dt>Jogadores humanos</dt>
-      <dd><%= room.human_count %> / <%= room.max_human_players %></dd>
-    </div>
-    <div class="stats-row">
-      <dt>Bots ao iniciar</dt>
-      <dd><%= room.bots_needed %></dd>
-    </div>
-    <div class="stats-row">
-      <dt>Tempo por pick</dt>
-      <dd><%= room.pick_time_seconds %>s</dd>
-    </div>
+<div id="lobby_stats">
+  <dl class="mb-0">
+    <% [
+      [ "Tipo", room.public_room? ? "Pública" : "Privada" ],
+      [ "Status", lobby_status_label(room) ],
+      [ "Jogadores humanos", "#{room.human_count} / #{room.max_human_players}" ],
+      [ "Bots ao iniciar", room.bots_needed.to_s ],
+      [ "Tempo por pick", "#{room.pick_time_seconds}s" ]
+    ].each do |label, value| %>
+      <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
+        <dt class="text-body-secondary mb-0"><%= label %></dt>
+        <dd class="mb-0 fw-semibold text-end"><%= value %></dd>
+      </div>
+    <% end %>
   </dl>
 </div>

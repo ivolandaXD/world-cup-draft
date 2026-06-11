@@ -1,27 +1,38 @@
-<section class="hero">
-  <div class="hero__badge">Copa do Mundo · Draft Multiplayer</div>
-  <h1 class="hero__title">World Cup Draft</h1>
-  <p class="hero__subtitle">
+<section class="py-5 text-center">
+  <span class="badge rounded-pill text-bg-warning mb-3">Copa do Mundo · Draft Multiplayer</span>
+  <h1 class="display-3 fw-bold mb-3">World Cup Draft</h1>
+  <p class="lead text-body-secondary mx-auto mb-4" style="max-width: 640px;">
     Monte seu time com lendas das Copas, dispute o draft com amigos e simule uma Copa completa em menos de 10 minutos.
   </p>
-
-  <div class="hero__actions">
-    <%= link_to "Criar sala", new_room_path, class: "btn btn--primary btn--lg" %>
-    <%= link_to "Entrar em sala", join_rooms_path, class: "btn btn--secondary btn--lg" %>
+  <div class="d-flex flex-wrap gap-3 justify-content-center">
+    <%= link_to "Criar sala", new_room_path, class: "btn btn-primary btn-lg px-4" %>
+    <%= link_to "Entrar em sala", join_rooms_path, class: "btn btn-outline-secondary btn-lg px-4" %>
   </div>
 </section>
 
-<section class="features">
-  <article class="feature-card">
-    <h2>32 seleções</h2>
-    <p>Humans + bots completam a sala automaticamente para uma Copa inteira.</p>
+<section class="row row-cols-1 row-cols-md-3 g-4 pb-4">
+  <article class="col">
+    <div class="card h-100 border-secondary-subtle">
+      <div class="card-body">
+        <h2 class="h5 card-title">32 seleções</h2>
+        <p class="card-text text-body-secondary mb-0">Humanos + bots completam a sala automaticamente para uma Copa inteira.</p>
+      </div>
+    </div>
   </article>
-  <article class="feature-card">
-    <h2>Snake draft</h2>
-    <p>Escolha 11 titulares históricos respeitando formação e posição.</p>
+  <article class="col">
+    <div class="card h-100 border-secondary-subtle">
+      <div class="card-body">
+        <h2 class="h5 card-title">Snake draft</h2>
+        <p class="card-text text-body-secondary mb-0">Escolha 11 titulares históricos respeitando formação e posição.</p>
+      </div>
+    </div>
   </article>
-  <article class="feature-card">
-    <h2>Resultado compartilhável</h2>
-    <p>Simule grupos e mata-mata, depois compartilhe o campeão com um link.</p>
+  <article class="col">
+    <div class="card h-100 border-secondary-subtle">
+      <div class="card-body">
+        <h2 class="h5 card-title">Resultado compartilhável</h2>
+        <p class="card-text text-body-secondary mb-0">Simule grupos e mata-mata, depois compartilhe o campeão com um link.</p>
+      </div>
+    </div>
   </article>
 </section>

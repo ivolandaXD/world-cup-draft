@@ -1,0 +1,28 @@
+<%# locals: group_snapshots, room_player, final: false, title: nil %>
+<% return if group_snapshots.blank? %>
+<% final = local_assigns.fetch(:final, false) %>
+<% title = local_assigns[:title] %>
+
+<section class="campaign-groups">
+  <% if title.present? %>
+    <header class="campaign-groups__header mb-3">
+      <h2 class="h5 fw-bold mb-0"><%= title %></h2>
+    </header>
+  <% end %>
+
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 campaign-groups__grid">
+    <% group_snapshots.each do |snapshot| %>
+      <% mine = snapshot[:standings].any? { |standing| standing.room_player_id == room_player.id } %>
+      <article class="col">
+        <div class="card h-100 border-dark border-opacity-10<%= " border-primary border-2 campaign-groups__card--mine" if mine %>">
+          <div class="card-body p-2 p-md-3">
+            <%= render "campaigns/group_standings",
+                  group: snapshot[:group],
+                  viewer_room_player: room_player,
+                  final: final %>
+          </div>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>

@@ -1,11 +1,11 @@
 <div id="players_list">
   <% if room.human_players.any? %>
-    <ul class="players-list">
+    <ul class="list-group list-group-flush">
       <% room.human_players.order(:created_at).each do |player| %>
         <%= render "rooms/room_player", room_player: player %>
       <% end %>
     </ul>
   <% else %>
-    <p class="empty-state">Nenhum jogador na sala ainda.</p>
+    <p class="text-center text-body-secondary py-3 mb-0">Nenhum jogador na sala ainda.</p>
   <% end %>
 </div>

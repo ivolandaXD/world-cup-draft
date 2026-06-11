@@ -1,32 +1,31 @@
 <% if room.drafting? %>
   <% picker = DraftService.current_picker(room) %>
   <% picks_this_turn = DraftService.players_per_turn(DraftService.current_round(room)) %>
+  <% available = DraftService.available_players_for(room_player: picker, limit: 10) %>
+  <% human_picking = picker&.human? %>
+  <% my_turn = current_room_player&.id == picker&.id %>
 
-  <p class="form-hint">
-    Escolhas neste turno: <strong><%= picks_this_turn %></strong>
-  </p>
-
-  <% if picker&.bot? %>
-    <div class="lobby-message lobby-message--muted">
-      <p>Bot está escolhendo — <strong><%= picker.team_name %></strong>.</p>
-    </div>
-  <% elsif current_room_player&.id != picker&.id %>
-    <div class="lobby-message lobby-message--muted">
-      <p>Aguardando outro participante — vez de <strong><%= picker&.team_name %></strong>.</p>
-    </div>
+  <% unless human_picking && my_turn %>
+    <p class="form-text mb-3">
+      Escolhas neste turno: <strong><%= picks_this_turn %></strong>
+    </p>
   <% end %>
 
-  <% if current_room_player&.id == picker&.id && picker&.human? %>
-    <div class="lobby-message lobby-message--your-turn">
-      <p><strong>É sua vez de escolher!</strong></p>
+  <% if picker&.bot? %>
+    <div class="alert alert-secondary">
+      Bot está escolhendo — <strong><%= picker.team_name %></strong>.
     </div>
-    <% available = DraftService.available_players_for(room_player: current_room_player, limit: 10) %>
+
     <div id="available_players">
-      <%= render "drafts/available_players",
-            room: room,
-            current_room_player: current_room_player,
+      <%= render "drafts/available_players_preview",
             available_players: available,
-            picks_this_turn: picks_this_turn %>
+            picker: picker %>
+    </div>
+  <% elsif my_turn %>
+    <%# Humano na vez: lista interativa fica no picker_form %>
+  <% else %>
+    <div class="alert alert-secondary mb-0">
+      <strong><%= picker&.team_name %></strong> está escolhendo.
     </div>
   <% end %>
 <% end %>

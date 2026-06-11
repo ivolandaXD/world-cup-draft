@@ -1,0 +1,26 @@
+<%# locals: group, viewer_room_player, final: false %>
+<% standings = StandingService.ranked_standings(group) %>
+
+<div class="group-standings">
+  <header class="group-standings__header small fw-bold text-uppercase text-secondary mb-2">
+    Grupo <%= group.name %> · <%= final ? "Classificação final" : "Classificação" %>
+  </header>
+
+  <ol class="list-group list-group-flush group-standings__list">
+    <% standings.each_with_index do |standing, index| %>
+      <% mine = standing.room_player_id == viewer_room_player.id %>
+      <li class="list-group-item px-0 py-1 bg-transparent border-secondary-subtle group-standings__row<%= " fw-semibold text-primary group-standings__row--mine" if mine %>">
+        <div class="d-flex align-items-center gap-2 small">
+          <span class="group-standings__pos text-secondary" style="min-width: 1.5rem;"><%= index + 1 %>º</span>
+          <span class="group-standings__team flex-grow-1 text-truncate">
+            <%= standing.room_player.team_name %>
+            <% if mine %><span class="group-standings__you text-primary"> · você</span><% end %>
+            <% if standing.room_player.bot? %><span class="badge text-bg-secondary ms-1 group-standings__bot">Bot</span><% end %>
+          </span>
+          <span class="group-standings__pts font-monospace"><%= standing.points %></span>
+          <span class="group-standings__gd text-secondary font-monospace"><%= format_goal_difference(standing.goal_difference) %></span>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</div>

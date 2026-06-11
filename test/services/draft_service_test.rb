@@ -88,12 +88,15 @@ class DraftServiceTest < ActiveSupport::TestCase
     available = DraftService.available_players_for(room_player: picker, limit: 10)
     assert available.any?
     assert available.all? { |player| %w[GK DEF MID ATT].include?(player.position) }
+    assert_equal available.map(&:normalized_name).uniq, available.map(&:normalized_name)
 
     first = available.first
+    slot = FormationLayoutService.slots_for(picker.formation).find { |s| s.position == first.position }
     DraftedPlayer.create!(
       room: @room,
       room_player: picker,
       football_player: first,
+      formation_slot: slot.key,
       draft_round: 1,
       pick_number: 1,
       pick_position: 1,
@@ -109,6 +112,45 @@ class DraftServiceTest < ActiveSupport::TestCase
     assert_not_includes refreshed.map(&:id), duplicate_name.id
   end
 
+  test "available_players_for excludes normalized names drafted by other teams in room" do
+    DraftService.start_draft(room: @room, current_room_player: @host)
+    picker = DraftService.current_picker(@room)
+    other = @room.room_players.where.not(id: picker.id).first
+
+    pele = FootballPlayer.find_by(normalized_name: "pele", position: "ATT")
+    skip "Pelé not in seed" unless pele
+
+    DraftedPlayer.create!(
+      room: @room,
+      room_player: other,
+      football_player: pele,
+      formation_slot: formation_slot_for(other.formation, "ATT"),
+      draft_round: 1,
+      pick_number: 1,
+      pick_position: 1,
+      turn_number: 0
+    )
+
+    available = DraftService.available_players_for(room_player: picker, limit: 20)
+    normalized = available.map(&:normalized_name)
+
+    assert_not_includes normalized, "pele"
+  end
+
+  test "process_turn_timeout auto picks when time expired" do
+    DraftService.start_draft(room: @room, current_room_player: @host)
+    @room.reload
+    picker = DraftService.current_picker(@room)
+    turn = @room.current_pick_number
+
+    @room.update!(current_pick_expires_at: 1.second.ago)
+
+    result = DraftService.process_turn_timeout(room: @room, expected_turn_number: turn)
+
+    assert result.success?, result.error
+    assert picker.drafted_players.count.positive? || @room.reload.current_pick_number > turn
+  end
+
   test "human can pick on their turn and advances draft" do
     DraftService.start_draft(room: @room, current_room_player: @host)
     picker = DraftService.current_picker(@room)
@@ -118,7 +160,7 @@ class DraftServiceTest < ActiveSupport::TestCase
     result = DraftService.pick_players(
       room: @room,
       room_player: picker,
-      football_player_ids: players.map(&:id)
+      picks: picks_from_players(picker, players)
     )
 
     assert result.success?, result.error

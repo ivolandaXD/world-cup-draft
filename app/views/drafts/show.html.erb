@@ -1,38 +1,63 @@
 <% content_for :title, "Draft · #{@room.name}" %>
 
 <%= turbo_stream_from @room, :draft %>
+<% if @current_room_player %>
+  <%= turbo_stream_from @room, :draft, @current_room_player %>
+<% end %>
+
+<% picker = @room.drafting? ? DraftService.current_picker(@room) : nil %>
+<% interactive_pick = @room.drafting? && picker&.human? && picker.id == @current_room_player&.id %>
+<% picks_this_turn = interactive_pick ? DraftService.players_per_turn(DraftService.current_round(@room)) : 1 %>
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
-<section class="page-header">
-  <h1>Draft — <%= @room.name %></h1>
-</section>
+<%= render "shared/page_header", title: "Draft — #{@room.name}" %>
 
-<div id="draft_status">
-  <%= render "drafts/draft_status", room: @room, current_room_player: @current_room_player %>
-</div>
+<div class="row g-4 draft-layout<%= " draft-layout--picking" if interactive_pick %>"
+     data-controller="draft-sync<%= " draft-pitch" if interactive_pick %>"
+     data-draft-sync-url-value="<%= draft_sync_room_path(@room.code) %>"
+     data-draft-sync-active-value="<%= @room.drafting? %>"
+     data-draft-sync-interval-value="1500"
+     <% if interactive_pick %>
+       data-draft-pitch-max-value="<%= picks_this_turn %>"
+       data-draft-pitch-formation-value="<%= @current_room_player.formation %>"
+     <% end %>>
+  <section class="col-lg-7 draft-panel--actions">
+    <div class="card border-secondary-subtle">
+      <div class="card-body">
+        <div id="draft_status">
+          <%= render "drafts/draft_status", room: @room, current_room_player: @current_room_player %>
+        </div>
 
-<div class="draft-layout">
-  <section class="lobby-panel">
-    <div id="draft_board">
-      <%= render "drafts/draft_board", room: @room, current_room_player: @current_room_player %>
-    </div>
-    <div id="draft_actions">
-      <%= render "drafts/draft_actions", room: @room, current_room_player: @current_room_player %>
+        <div id="draft_board" class="mt-3">
+          <% unless interactive_pick %>
+            <%= render "drafts/draft_board", room: @room, current_room_player: @current_room_player %>
+          <% end %>
+        </div>
+
+        <div id="draft_picker_form" class="mt-3">
+          <% if interactive_pick %>
+            <%= render "drafts/picker_form", room: @room, current_room_player: @current_room_player %>
+          <% elsif @room.drafting? %>
+            <%= render "drafts/picker_form_waiting", picker: picker %>
+          <% end %>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="lobby-panel">
-    <h2>Seu elenco</h2>
+  <section class="col-lg-5 draft-panel--roster<%= " draft-panel--roster--picking" if interactive_pick %>">
     <div id="current_roster">
-      <%= render "drafts/current_roster", room: @room, current_room_player: @current_room_player %>
+      <% if @current_room_player %>
+        <%= render "drafts/current_roster", room: @room, current_room_player: @current_room_player %>
+      <% end %>
     </div>
   </section>
 </div>
 
-<div class="formation-footer">
-  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn--secondary" %>
+<div class="d-flex flex-wrap gap-2 mt-4">
+  <%= link_to "Voltar ao lobby", room_path(@room.code), class: "btn btn-outline-secondary" %>
   <% if @room.draft_completed? %>
-    <%= link_to "Ver todos os elencos", teams_room_path(@room.code), class: "btn btn--primary" %>
+    <%= link_to "Ver todos os elencos", teams_room_path(@room.code), class: "btn btn-primary" %>
   <% end %>
 </div>

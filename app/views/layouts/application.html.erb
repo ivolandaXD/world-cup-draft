@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
   <head>
     <title><%= content_for(:title) || "World Cup Draft" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,36 +15,43 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= action_cable_meta_tag %>
   </head>
 
-  <body>
-    <header class="site-header">
-      <div class="container site-header__inner">
-        <%= link_to root_path, class: "site-logo" do %>
-          <span class="site-logo__icon">⚽</span>
-          <span class="site-logo__text">World Cup Draft</span>
+  <body class="d-flex flex-column min-vh-100 bg-body">
+    <nav class="navbar navbar-expand-lg border-bottom border-secondary-subtle bg-dark sticky-top">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand fw-bold d-flex align-items-center gap-2" do %>
+          <span aria-hidden="true">⚽</span>
+          <span>World Cup Draft</span>
         <% end %>
       </div>
-    </header>
+    </nav>
 
-    <main class="site-main">
+    <main class="site-main flex-grow-1 py-4">
       <div class="container">
         <% if flash[:notice].present? %>
-          <div class="flash flash--notice"><%= flash[:notice] %></div>
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= flash[:notice] %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+          </div>
         <% end %>
         <% if flash[:alert].present? %>
-          <div class="flash flash--alert"><%= flash[:alert] %></div>
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= flash[:alert] %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+          </div>
         <% end %>
 
         <%= yield %>
       </div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>MVP · Draft multiplayer de lendas da Copa do Mundo</p>
+    <footer class="site-footer border-top border-secondary-subtle py-3 mt-auto">
+      <div class="container text-center text-body-secondary small">
+        <p class="mb-0">MVP · Draft multiplayer de lendas da Copa do Mundo</p>
       </div>
     </footer>
   </body>
