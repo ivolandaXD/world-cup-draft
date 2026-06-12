@@ -24,10 +24,6 @@
       </div>
     </div>
 
-    <div id="campaign_actions" class="mb-4">
-      <%= render "campaigns/actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
-    </div>
-
     <div id="campaign_feed" class="vstack gap-3 campaign-feed">
       <% if @tournament %>
         <% matches = CampaignService.visible_matches_played(@tournament).to_a %>
@@ -46,10 +42,14 @@
       <% end %>
     </div>
 
-    <% if @tournament && @group_snapshots.present? && @tournament.current_stage.start_with?("group_") %>
+    <div id="campaign_actions" class="campaign-actions mt-3 pt-3">
+      <%= render "campaigns/actions", room: @room, tournament: @tournament, current_room_player: @current_room_player %>
+    </div>
+
+    <% if @tournament && @tournament.current_stage.start_with?("group_") %>
       <div id="campaign_groups" class="mt-4 pt-4 border-top border-dark border-opacity-10">
         <%= render "campaigns/groups_grid",
-              group_snapshots: @group_snapshots,
+              group_snapshots: @group_snapshots || CampaignService.all_group_snapshots(@tournament),
               room_player: @current_room_player,
               title: "Classificação dos grupos" %>
       </div>

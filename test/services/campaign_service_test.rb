@@ -26,6 +26,23 @@ class CampaignServiceTest < ActiveSupport::TestCase
     assert payload.match.match_events.any?
   end
 
+  test "includes group snapshots after each reveal during group stage" do
+    result = CampaignService.reveal_next!(tournament: @tournament)
+    assert result.success?, result.error
+
+    payload = result.record
+    assert payload.group_snapshots.present?, "expected standings snapshot during group stage"
+    assert_equal 8, payload.group_snapshots.size
+
+    played_standings = payload.group_snapshots.flat_map { |snapshot| snapshot[:standings] }
+      .select { |standing| standing.played.positive? }
+    assert played_standings.any?, "expected standings to reflect played matches"
+
+    standing = played_standings.first
+    db_standing = Standing.find(standing.id)
+    assert_equal db_standing.points, standing.points
+  end
+
   test "completes group round after all human matches revealed" do
     human_ids = TournamentService.human_player_ids(@room)
     human_matches_in_stage = @tournament.matches.for_stage("group_round_1")

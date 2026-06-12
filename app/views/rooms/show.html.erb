@@ -4,13 +4,43 @@
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
-<%= render "shared/page_header",
-      title: @room.name,
-      meta: "Código: #{@room.code}" %>
+<header class="lobby-hero">
+  <div>
+    <h1 class="lobby-hero__title"><%= @room.name %></h1>
+    <div class="d-flex flex-wrap gap-2">
+      <span class="stat-pill">
+        <span aria-hidden="true">👥</span>
+        <%= @room.human_count %> / <%= @room.max_human_players %> jogadores
+      </span>
+      <span class="stat-pill">
+        <span aria-hidden="true">🤖</span>
+        <%= @room.bots_needed %> bots
+      </span>
+      <span class="stat-pill">
+        <span aria-hidden="true">⏱</span>
+        <%= @room.pick_time_seconds %>s por pick
+      </span>
+    </div>
+  </div>
+
+  <div class="room-code-box" data-controller="copy-link">
+    <div class="room-code-box__label">Código da sala</div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="room-code-box__code flex-grow-1"><%= @room.code %></span>
+      <input type="hidden" value="<%= @room.code %>" data-copy-link-target="input">
+      <button type="button" class="btn btn-outline-primary btn-sm" data-action="copy-link#copy" title="Copiar código">
+        Copiar
+      </button>
+    </div>
+  </div>
+</header>
 
 <div class="row g-4">
   <aside class="col-lg-4">
-    <div class="card border-secondary-subtle h-100">
+    <div class="card glass-card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle">
+        <h2 class="h6 mb-0 fw-bold">Detalhes</h2>
+      </div>
       <div class="card-body">
         <%= render "rooms/lobby_stats", room: @room %>
 
@@ -18,7 +48,7 @@
           <%= render "rooms/lobby_status_message", room: @room %>
         </div>
 
-        <div id="lobby_actions" class="mt-3 d-grid gap-2">
+        <div id="lobby_actions" class="mt-4 d-grid gap-2">
           <%= render "rooms/lobby_actions", room: @room, current_room_player: @current_room_player %>
         </div>
       </div>
@@ -26,11 +56,12 @@
   </aside>
 
   <section class="col-lg-8">
-    <div class="card border-secondary-subtle h-100">
-      <div class="card-header bg-transparent border-secondary-subtle">
-        <h2 class="h5 mb-0">Participantes</h2>
+    <div class="card glass-card border-secondary-subtle h-100">
+      <div class="card-header bg-transparent border-secondary-subtle d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">Participantes</h2>
+        <span class="badge text-bg-secondary"><%= @room.human_count %> online</span>
       </div>
-      <div class="card-body">
+      <div class="card-body p-0">
         <%= render "rooms/players_list", room: @room %>
       </div>
     </div>

@@ -184,13 +184,23 @@ class CampaignService
     end
 
     def build_payload(tournament:, match:, stage_completed:, completed_stage:)
+      tournament.reload
+
       RevealPayload.new(
         match: match,
         stage_completed: stage_completed,
         completed_stage: completed_stage,
-        group_snapshots: stage_completed ? all_group_snapshots(tournament.reload) : [],
-        tournament_completed: tournament.reload.completed?
+        group_snapshots: group_snapshots_for(tournament, completed_stage),
+        tournament_completed: tournament.completed?
       )
+    end
+
+    def group_snapshots_for(tournament, completed_stage = nil)
+      stage = tournament.current_stage
+      return all_group_snapshots(tournament) if stage.start_with?("group_")
+      return all_group_snapshots(tournament) if completed_stage.to_s.start_with?("group_")
+
+      []
     end
   end
 end

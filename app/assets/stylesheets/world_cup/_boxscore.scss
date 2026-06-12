@@ -1,0 +1,225 @@
+// Box score card — draft roster sidebar & teams page
+
+.boxscore {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(168deg, #0c2018 0%, #07140d 48%, #0a1812 100%);
+  color: #f4f7f5;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(61, 255, 122, 0.22);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.35) inset,
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  min-height: 100%;
+  font-family: var(--bs-font-sans-serif);
+}
+
+.boxscore--panel {
+  width: 100%;
+}
+
+.boxscore--embedded {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.boxscore__accent {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #3dff7a 20%, #f5b041 50%, #5ddee5 80%, transparent);
+  opacity: 0.85;
+}
+
+.boxscore__header {
+  padding: 1rem 1.15rem 0.85rem;
+  border-bottom: 1px solid rgba(46, 204, 113, 0.14);
+}
+
+.boxscore__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.boxscore__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.boxscore__eyebrow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(168, 196, 180, 0.8);
+}
+
+.boxscore__formation-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.boxscore__overall-wrap {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.boxscore__overall {
+  display: block;
+  font-size: 2.65rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #3dff7a;
+  text-shadow:
+    0 0 20px rgba(61, 255, 122, 0.5),
+    0 0 40px rgba(61, 255, 122, 0.15);
+}
+
+.boxscore__overall--empty {
+  font-size: 2rem;
+  color: rgba(168, 196, 180, 0.25);
+  text-shadow: none;
+}
+
+.boxscore__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.boxscore__stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.boxscore__stat-value {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.boxscore__stat-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(168, 196, 180, 0.5);
+}
+
+.boxscore__stat--attack .boxscore__stat-value {
+  color: #f5b041;
+}
+
+.boxscore__stat--defense .boxscore__stat-value {
+  color: #5ddee5;
+}
+
+.boxscore__hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  color: rgba(168, 196, 180, 0.55);
+  line-height: 1.35;
+}
+
+.boxscore__progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.boxscore__progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #27ae60, #3dff7a);
+  box-shadow: 0 0 8px rgba(61, 255, 122, 0.45);
+  transition: width 0.35s ease;
+}
+
+.boxscore__body {
+  padding: 0.35rem 0.85rem 0.85rem;
+}
+
+.boxscore__row {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.25rem;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.48rem 0.35rem;
+  margin: 0 -0.35rem;
+  border-radius: 8px;
+  border-bottom: 1px solid rgba(46, 204, 113, 0.07);
+  font-size: 0.84rem;
+  line-height: 1.2;
+  transition: background 0.15s ease;
+}
+
+.boxscore__row:last-child {
+  border-bottom: none;
+}
+
+.boxscore__row--filled {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.boxscore__row--filled:hover {
+  background: rgba(61, 255, 122, 0.06);
+}
+
+.boxscore__row--empty .boxscore__name {
+  color: rgba(255, 255, 255, 0.18);
+  font-style: normal;
+}
+
+.boxscore__pos {
+  font-weight: 800;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(90, 138, 106, 0.95);
+}
+
+.boxscore__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.boxscore__row--filled .boxscore__name {
+  font-weight: 700;
+  color: #fff;
+}
+
+.boxscore__rating {
+  font-weight: 800;
+  color: #f5b041;
+  font-size: 0.86rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.25rem;
+}
+
+.boxscore__row--empty .boxscore__rating {
+  color: transparent;
+}

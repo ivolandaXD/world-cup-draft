@@ -1,6 +1,7 @@
-<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center gap-2">
-  <div class="min-w-0">
-    <div class="fw-semibold"><%= room_player.name %></div>
+<li class="list-group-item bg-transparent border-secondary-subtle player-row d-flex align-items-center gap-3 py-3">
+  <span class="player-avatar" aria-hidden="true"><%= room_player.name.first.upcase %></span>
+  <div class="min-w-0 flex-grow-1">
+    <div class="fw-bold"><%= room_player.name %></div>
     <div class="small text-body-secondary"><%= room_player.team_name %></div>
   </div>
   <% if room_player.is_host? %>

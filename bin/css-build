@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Remove assets precompilados que ficam desatualizados e sobrescrevem app/assets/builds/ em dev.
+set -e
+cd "$(dirname "$0")/.."
+rm -rf public/assets
+bin/rails dartsass:build
+echo "CSS compilado em app/assets/builds/application.css"
+echo "Reinicie o servidor (Ctrl+C e bin/rails server ou bin/dev) e faça hard refresh no browser."

@@ -1,33 +1,40 @@
 <% picks_this_turn = DraftService.players_per_turn(DraftService.current_round(room)) %>
 <% available = DraftService.available_players_for(room_player: current_room_player, limit: 10) %>
+<% show_overall = !room.hide_draft_overall? %>
+<% remaining_by_position = FormationService.remaining_positions(current_room_player) %>
 
-<div class="alert alert-warning">
-  <strong>É sua vez!</strong> Escolha <strong><%= picks_this_turn %></strong> jogador(es) e posicione no campo.
+<div class="alert alert-warning mb-3">
+  <strong>É sua vez!</strong> Marque <strong><%= picks_this_turn %></strong> jogador(es) e confirme.
 </div>
 
 <%= form_with url: draft_pick_room_path(room.code), method: :post,
-      data: { draft_pitch_target: "form" } do %>
-  <div data-draft-pitch-target="pickFields"></div>
-
-  <ul class="list-group mb-3 draft-players-list draft-players-list--pick">
+      data: {
+        controller: "draft-pick",
+        draft_pick_max_value: picks_this_turn,
+        draft_pick_remaining_value: remaining_by_position
+      } do %>
+  <ul class="draft-players-list mb-3">
     <% available.each do |player| %>
-      <li class="list-group-item p-0 border-secondary-subtle draft-player-option">
-        <button type="button"
-                class="draft-player-option__pick-btn list-group-item list-group-item-action"
-                data-draft-pitch-target="playerButton"
-                data-player-id="<%= player.id %>"
-                data-player-name="<%= player.name %>"
-                data-player-position="<%= player.position %>"
-                data-player-overall="<%= player.overall %>"
-                data-action="click->draft-pitch#selectPlayer">
-          <span class="draft-player-option__body d-flex flex-column align-items-start w-100">
-            <strong><%= player.name %></strong>
-            <span class="draft-player-option__meta small text-body-secondary">
+      <li class="draft-player-option"
+          data-draft-pick-target="option">
+        <label class="draft-player-option__label">
+          <%= check_box_tag "football_player_ids[]", player.id, false,
+                class: "form-check-input draft-player-option__check",
+                data: {
+                  draft_pick_target: "checkbox",
+                  position: player.position,
+                  action: "draft-pick#toggle"
+                } %>
+          <span class="draft-player-option__content">
+            <strong class="draft-player-option__name"><%= player.name %></strong>
+            <span class="draft-player-option__meta">
               <%= player.country %> · <%= player.world_cup_year %> · <%= player.position %>
             </span>
-            <span class="draft-player-option__overall badge text-bg-warning mt-1">OVR <%= player.overall %></span>
           </span>
-        </button>
+          <% if show_overall %>
+            <span class="draft-player-option__ovr"><%= player.overall %></span>
+          <% end %>
+        </label>
       </li>
     <% end %>
   </ul>
@@ -37,7 +44,7 @@
   <% end %>
 
   <%= submit_tag "Confirmar escolha",
-        class: "btn btn-primary w-100",
-        disabled: true,
-        data: { draft_pitch_target: "submit", turbo_submits_with: "Confirmando..." } %>
+        class: "btn btn-primary w-100 btn-lg",
+        data: { draft_pick_target: "submit", turbo_submits_with: "Confirmando..." },
+        disabled: available.none? %>
 <% end %>

@@ -8,7 +8,8 @@ export default class extends Controller {
     "progressBar",
     "liveBadge",
     "replayButton",
-    "emptyState"
+    "emptyState",
+    "details"
   ]
 
   static values = {
@@ -19,6 +20,7 @@ export default class extends Controller {
     autoplay: Boolean,
     homeName: String,
     awayName: String,
+    detailsId: String,
     duration: { type: Number, default: 16000 }
   }
 
@@ -42,6 +44,7 @@ export default class extends Controller {
 
   startPlayback({ scroll }) {
     this.stopPlayback()
+    this.expandDetails()
     this.resetBoard()
     this.element.classList.add("campaign-match--live")
     this.element.classList.remove("campaign-match--finished")
@@ -182,5 +185,19 @@ export default class extends Controller {
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
+  }
+
+  expandDetails() {
+    const collapseEl = this.hasDetailsTarget
+      ? this.detailsTarget
+      : document.getElementById(this.detailsIdValue)
+
+    if (!collapseEl || collapseEl.classList.contains("show")) return
+
+    if (window.bootstrap?.Collapse) {
+      window.bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false }).show()
+    } else {
+      collapseEl.classList.add("show")
+    }
   }
 }

@@ -1,0 +1,50 @@
+// Bootstrap 5.3 dark theme + legacy game CSS variables
+:root,
+[data-bs-theme="dark"] {
+  --bs-font-sans-serif: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+
+  --bs-primary: #2ecc71;
+  --bs-primary-rgb: 46, 204, 113;
+  --bs-secondary: #f1c40f;
+  --bs-secondary-rgb: 241, 196, 15;
+  --bs-success: #27ae60;
+  --bs-danger: #e74c3c;
+  --bs-warning: #f39c12;
+  --bs-info: #3498db;
+  --bs-light: #f4f7f5;
+  --bs-dark: #07140d;
+
+  --bs-body-bg: #0b1f14;
+  --bs-body-color: #f4f7f5;
+  --bs-border-color: #2a5c3f;
+  --bs-link-color: #2ecc71;
+  --bs-link-hover-color: #1fa85a;
+
+  --bs-card-bg: #163222;
+  --bs-card-border-color: #2a5c3f;
+  --bs-card-cap-bg: rgba(255, 255, 255, 0.04);
+
+  --bs-input-bg: rgba(0, 0, 0, 0.25);
+  --bs-input-border-color: #2a5c3f;
+  --bs-input-color: #f4f7f5;
+
+  --bs-border-radius: 12px;
+  --bs-border-radius-lg: 14px;
+  --bs-border-radius-sm: 8px;
+
+  // Legacy vars used by game_components
+  --color-bg: #0b1f14;
+  --color-bg-alt: #122a1c;
+  --color-surface: #163222;
+  --color-border: #2a5c3f;
+  --color-text: #f4f7f5;
+  --color-muted: #a8c4b4;
+  --color-primary: #2ecc71;
+  --color-primary-dark: #1fa85a;
+  --color-secondary: #f1c40f;
+  --color-danger: #e74c3c;
+  --radius: 12px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --font: var(--bs-font-sans-serif);
+}

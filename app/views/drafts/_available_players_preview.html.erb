@@ -1,3 +1,5 @@
+<% show_overall = !room.hide_draft_overall? %>
+
 <p class="form-text mb-2">
   Opções de <strong><%= picker.team_name %></strong>
   <% if picker.bot? %>
@@ -5,17 +7,19 @@
   <% end %>
 </p>
 
-<ul class="list-group draft-players-list draft-players-list--preview">
+<ul class="draft-players-list draft-players-list--preview">
   <% available_players.each do |player| %>
-    <li class="list-group-item draft-player-option draft-player-option--readonly">
-      <div class="d-flex justify-content-between align-items-start gap-2">
-        <div>
-          <strong><%= player.name %></strong>
-          <div class="small text-body-secondary">
+    <li class="draft-player-option draft-player-option--readonly">
+      <div class="draft-player-option__label draft-player-option__label--readonly">
+        <span class="draft-player-option__content">
+          <strong class="draft-player-option__name"><%= player.name %></strong>
+          <span class="draft-player-option__meta">
             <%= player.country %> · <%= player.world_cup_year %> · <%= player.position %>
-          </div>
-        </div>
-        <span class="badge text-bg-warning">OVR <%= player.overall %></span>
+          </span>
+        </span>
+        <% if show_overall %>
+          <span class="draft-player-option__ovr"><%= player.overall %></span>
+        <% end %>
       </div>
     </li>
   <% end %>

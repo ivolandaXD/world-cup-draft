@@ -87,7 +87,7 @@ class RoomsController < ApplicationController
   end
 
   def room_create_params
-    params.require(:room).permit(:name, :player_name, :max_human_players, :pick_time_seconds, :password).to_h.symbolize_keys
+    params.require(:room).permit(:name, :player_name, :max_human_players, :pick_time_seconds, :password, :hide_draft_overall).to_h.symbolize_keys
   end
 
   def join_params

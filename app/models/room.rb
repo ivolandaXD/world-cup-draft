@@ -75,12 +75,14 @@ class Room < ApplicationRecord
       partial: "rooms/formation_room_message",
       locals: { room: self }
     )
-    broadcast_replace_to(
-      [ self, :formation ],
-      target: "formation_draft_actions_broadcast",
-      partial: "rooms/formation_draft_actions_broadcast",
-      locals: { room: self }
-    )
+    human_players.find_each do |human|
+      broadcast_replace_to(
+        [ self, :formation, human ],
+        target: "formation_draft_actions",
+        partial: "rooms/formation_draft_actions",
+        locals: { room: self, current_room_player: human }
+      )
+    end
   end
 
   def broadcast_draft_updates

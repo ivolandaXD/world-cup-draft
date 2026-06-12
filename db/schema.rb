@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_11_165755) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_11_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_11_165755) do
     t.datetime "draft_completed_at"
     t.datetime "draft_started_at"
     t.datetime "finished_at"
+    t.boolean "hide_draft_overall", default: false, null: false
     t.integer "max_human_players", null: false
     t.string "name", null: false
     t.string "password_digest"

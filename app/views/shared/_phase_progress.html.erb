@@ -1,23 +1,34 @@
 <% phase = current_game_phase(room) %>
 <% current_index = GameFlowHelper::PHASES.index { |s| s[:key] == phase } %>
+<% message = phase_status_message(room, current_room_player: local_assigns[:current_room_player]) %>
 
-<nav class="mb-4" aria-label="Progresso do jogo">
-  <ul class="nav nav-pills nav-fill flex-nowrap overflow-auto gap-1 pb-1">
-    <% GameFlowHelper::PHASES.each_with_index do |step, index| %>
-      <% active = step[:key] == phase %>
-      <% completed = current_index > index %>
-      <li class="nav-item flex-shrink-0">
-        <span class="nav-link <%= "active" if active %> <%= "text-success fw-semibold" if completed && !active %> <%= "disabled text-body-secondary" if !active && !completed %>">
-          <% if completed && !active %>
-            <span aria-hidden="true">✓ </span>
-          <% end %>
-          <%= step[:label] %>
-        </span>
-      </li>
+<nav class="phase-track card glass-card border-secondary-subtle shadow-sm mb-4" aria-label="Progresso do jogo">
+  <div class="card-body py-3 px-2 px-md-4">
+    <ul class="phase-stepper list-unstyled d-flex align-items-start justify-content-between mb-0">
+      <% GameFlowHelper::PHASES.each_with_index do |step, index| %>
+        <% active = step[:key] == phase %>
+        <% completed = current_index > index %>
+        <li class="phase-stepper__item flex-fill text-center<%= " phase-stepper__item--active" if active %><%= " phase-stepper__item--completed" if completed %>">
+          <div class="phase-stepper__dot-wrap mx-auto">
+            <span class="phase-stepper__dot<%= " phase-stepper__dot--active" if active %><%= " phase-stepper__dot--done" if completed %>">
+              <% if completed %>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/>
+                </svg>
+              <% else %>
+                <%= index + 1 %>
+              <% end %>
+            </span>
+          </div>
+          <span class="phase-stepper__label d-block mt-2"><%= step[:label] %></span>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if message.present? %>
+      <div class="phase-track__message text-center mt-3 pt-3 border-top border-secondary-subtle">
+        <span class="phase-track__message-text"><%= message %></span>
+      </div>
     <% end %>
-  </ul>
-  <% message = phase_status_message(room, current_room_player: local_assigns[:current_room_player]) %>
-  <% if message.present? %>
-    <p class="text-center text-body-secondary small mb-0 mt-2"><%= message %></p>
-  <% end %>
+  </div>
 </nav>

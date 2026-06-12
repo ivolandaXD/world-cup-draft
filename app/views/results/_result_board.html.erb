@@ -10,18 +10,18 @@
     <% end %>
 
     <div class="row align-items-center justify-content-center g-4 result-final-score">
-      <div class="col-md-4 result-final-score__team result-final-score__team--champion">
+      <div class="col-12 col-md-4 result-final-score__team result-final-score__team--champion">
         <span class="badge text-bg-success mb-2 result-final-score__label">Campeão</span>
         <p class="h3 fw-bold mb-1"><%= stats[:champion].team_name %></p>
         <p class="small text-body-secondary mb-0">OVR <%= stats[:champion_overall] %></p>
       </div>
       <% if stats[:final_match] %>
-        <div class="col-auto result-final-score__score">
+        <div class="col-12 col-md-auto result-final-score__score text-center">
           <p class="small text-uppercase text-body-secondary mb-1">Final</p>
           <p class="display-4 fw-bold font-monospace mb-0"><%= stats[:final_match].home_score %> x <%= stats[:final_match].away_score %></p>
         </div>
       <% end %>
-      <div class="col-md-4 result-final-score__team">
+      <div class="col-12 col-md-4 result-final-score__team">
         <span class="badge text-bg-secondary mb-2 result-final-score__label">Vice</span>
         <p class="h3 fw-bold mb-1"><%= stats[:runner_up].team_name %></p>
         <p class="small text-body-secondary mb-0">OVR <%= stats[:runner_up].team_overall %></p>
@@ -40,7 +40,7 @@
 
 <div class="row g-4 result-grid">
   <div class="col-lg-6">
-    <section class="card border-secondary-subtle h-100">
+    <section class="card border-secondary-subtle h-100 result-panel">
       <div class="card-header bg-transparent border-secondary-subtle">
         <h2 class="h5 mb-0">Elenco campeão</h2>
       </div>
@@ -66,9 +66,9 @@
   </div>
 
   <div class="col-lg-6">
-    <section class="card border-secondary-subtle h-100">
+    <section class="card border-secondary-subtle h-100 result-panel">
       <div class="card-header bg-transparent border-secondary-subtle">
-        <h2 class="h5 mb-0">Campanha do campeão</h2>
+        <h2 class="h5 mb-0 text-nowrap">Campanha do campeão</h2>
       </div>
       <div class="card-body">
         <% campaign = stats[:champion_campaign] %>
@@ -101,17 +101,22 @@
     </section>
   </div>
 
-  <div class="col-md-6">
-    <section class="card border-secondary-subtle h-100">
+  <div class="col-lg-6">
+    <section class="card border-secondary-subtle h-100 result-panel">
       <div class="card-header bg-transparent border-secondary-subtle">
         <h2 class="h5 mb-0">Artilharia</h2>
       </div>
       <div class="card-body">
         <% if stats[:top_scorers].any? %>
-          <ol class="list-group list-group-numbered scorers-list">
-            <% stats[:top_scorers].each do |entry| %>
-              <li class="list-group-item bg-transparent border-secondary-subtle">
-                <%= entry[:football_player].name %> — <%= entry[:room_player].team_name %> — <strong><%= entry[:goals] %></strong> gols
+          <ol class="list-group list-group-flush scorers-list">
+            <% stats[:top_scorers].each_with_index do |entry, index| %>
+              <li class="list-group-item bg-transparent border-secondary-subtle d-flex align-items-center gap-3">
+                <span class="badge text-bg-secondary scorers-list__rank"><%= index + 1 %></span>
+                <div class="flex-grow-1 min-w-0">
+                  <div class="fw-semibold text-truncate"><%= entry[:football_player].name %></div>
+                  <div class="small text-body-secondary text-truncate"><%= entry[:room_player].team_name %></div>
+                </div>
+                <strong class="font-monospace flex-shrink-0"><%= entry[:goals] %> gols</strong>
               </li>
             <% end %>
           </ol>
@@ -122,8 +127,8 @@
     </section>
   </div>
 
-  <div class="col-md-6">
-    <section class="card border-secondary-subtle h-100">
+  <div class="col-lg-6">
+    <section class="card border-secondary-subtle h-100 result-panel">
       <div class="card-header bg-transparent border-secondary-subtle">
         <h2 class="h5 mb-0">MVP do torneio</h2>
       </div>

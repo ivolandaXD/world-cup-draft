@@ -1,6 +1,9 @@
 <% content_for :title, "Formação · #{@room.name}" %>
 
 <%= turbo_stream_from @room, :formation %>
+<% if @current_room_player %>
+  <%= turbo_stream_from @room, :formation, @current_room_player %>
+<% end %>
 
 <%= render "shared/phase_progress", room: @room, current_room_player: @current_room_player %>
 
@@ -37,20 +40,8 @@
           <%= render "rooms/formation_options", room: @room, current_room_player: @current_room_player, formations: @formations %>
         </div>
 
-        <div class="mt-4"
-             data-controller="formation-ready"
-             data-formation-ready-host-value="<%= @current_room_player.is_host? %>">
-          <div id="formation_draft_actions_broadcast">
-            <%= render "rooms/formation_draft_actions_broadcast", room: @room %>
-          </div>
-
-          <div data-formation-ready-target="hostActions" hidden>
-            <%= render "rooms/formation_host_draft_actions", room: @room %>
-          </div>
-
-          <div data-formation-ready-target="guestMessage" hidden>
-            <div class="alert alert-secondary mb-0">Aguardando o criador da sala iniciar o draft.</div>
-          </div>
+        <div class="mt-4" id="formation_draft_actions">
+          <%= render "rooms/formation_draft_actions", room: @room, current_room_player: @current_room_player %>
         </div>
       </div>
     </div>

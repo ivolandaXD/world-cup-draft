@@ -11,7 +11,8 @@ class RoomService
           status: :waiting,
           max_human_players: params[:max_human_players],
           pick_time_seconds: params[:pick_time_seconds],
-          password: params[:password].presence
+          password: params[:password].presence,
+          hide_draft_overall: ActiveModel::Type::Boolean.new.cast(params[:hide_draft_overall] || false)
         )
 
         room.save!

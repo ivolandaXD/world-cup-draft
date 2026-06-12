@@ -1,14 +1,5 @@
+@import "world_cup/theme_overrides";
 @import "world_cup/app_shell";
-@import "world_cup/bootstrap_theme";
-@import "bootstrap";
+@import "world_cup/landing";
 @import "world_cup/game_components";
-
-html[data-bs-theme="dark"] {
-  --bs-body-bg: #0b1f14;
-  --bs-body-color: #f4f7f5;
-  --bs-border-color: #2a5c3f;
-  --bs-link-color: #2ecc71;
-  --bs-link-hover-color: #1fa85a;
-  --bs-card-bg: #163222;
-  --bs-card-border-color: #2a5c3f;
-}
+@import "world_cup/boxscore";

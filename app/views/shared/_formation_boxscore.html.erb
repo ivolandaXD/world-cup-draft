@@ -1,66 +1,69 @@
-<%# locals: room_player, interactive: false %>
+<%# locals: room_player, standalone_variant: nil %>
 <% raise ArgumentError, "room_player required" unless room_player %>
-<% interactive = local_assigns.fetch(:interactive, false) %>
 <% standalone_variant = local_assigns.fetch(:standalone_variant, nil) %>
-<% standalone_class = if interactive
-     nil
-   elsif standalone_variant == :team
-     " formation-boxscore--team"
-   else
-     " formation-boxscore--standalone"
+<% panel_class = case standalone_variant
+   when :team then " boxscore--embedded"
+   else " boxscore--panel"
    end %>
 <% formation = room_player.formation %>
 <% roster_by_slot = drafted_player_by_slot(room_player) %>
-<% show_ratings = room_player.drafted_count.positive? %>
+<% drafted = room_player.drafted_count %>
+<% show_team_ratings = drafted.positive? %>
+<% progress_pct = (drafted / 11.0 * 100).round %>
 
-<aside class="formation-boxscore<%= standalone_class %>">
-  <header class="formation-boxscore__header">
-    <div class="formation-boxscore__header-main">
-      <span class="formation-boxscore__title">Box score · <%= room_player.drafted_count %> / 11</span>
-      <% if show_ratings %>
-        <div class="formation-boxscore__stats">
-          <% if room_player.attack_rating %>
-            <span class="formation-boxscore__attack"><%= room_player.attack_rating %> ataque</span>
-          <% end %>
-          <% if room_player.defense_rating %>
-            <span class="formation-boxscore__defense"><%= room_player.defense_rating %> defesa</span>
-          <% end %>
-        </div>
-      <% elsif !interactive %>
-        <p class="formation-boxscore__formation"><%= formation %></p>
-      <% else %>
-        <p class="formation-boxscore__formation"><%= formation %> · clique no campo</p>
-      <% end %>
+<aside class="boxscore formation-boxscore<%= panel_class %>" aria-label="Elenco atual">
+  <div class="boxscore__accent" aria-hidden="true"></div>
+
+  <header class="boxscore__header">
+    <div class="boxscore__top">
+      <div class="boxscore__intro">
+        <span class="boxscore__eyebrow">Box score · <%= drafted %> / 11</span>
+        <% if formation.present? %>
+          <span class="boxscore__formation-pill"><%= formation %></span>
+        <% end %>
+      </div>
+      <div class="boxscore__overall-wrap">
+        <% if show_team_ratings %>
+          <span class="boxscore__overall" aria-label="Overall do time"><%= room_player.team_overall.round %></span>
+        <% else %>
+          <span class="boxscore__overall boxscore__overall--empty" aria-hidden="true">—</span>
+        <% end %>
+      </div>
     </div>
-    <% if show_ratings %>
-      <span class="formation-boxscore__overall"><%= room_player.team_overall.round %></span>
+
+    <% if show_team_ratings %>
+      <div class="boxscore__stats">
+        <% if room_player.attack_rating %>
+          <span class="boxscore__stat boxscore__stat--attack">
+            <span class="boxscore__stat-value"><%= room_player.attack_rating %></span>
+            <span class="boxscore__stat-label">ataque</span>
+          </span>
+        <% end %>
+        <% if room_player.defense_rating %>
+          <span class="boxscore__stat boxscore__stat--defense">
+            <span class="boxscore__stat-value"><%= room_player.defense_rating %></span>
+            <span class="boxscore__stat-label">defesa</span>
+          </span>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="boxscore__hint">Escolha jogadores no draft para montar o elenco.</p>
     <% end %>
+
+    <div class="boxscore__progress" role="progressbar" aria-valuenow="<%= drafted %>" aria-valuemin="0" aria-valuemax="11" aria-label="Progresso do elenco">
+      <div class="boxscore__progress-fill" style="width: <%= progress_pct %>%"></div>
+    </div>
   </header>
 
-  <ul class="formation-boxscore__list">
+  <div class="boxscore__body">
     <% formation_box_score_slots(room_player).each do |slot| %>
       <% draft = roster_by_slot[slot.key] %>
       <% player = draft&.football_player %>
-      <li class="formation-boxscore__row<%= " formation-boxscore__row--filled" if player %>"
-          data-slot-key="<%= slot.key %>"
-          <% if interactive %>
-            data-draft-pitch-target="boxRow"
-            data-action="click->draft-pitch#selectSlotFromList"
-          <% end %>>
-        <span class="formation-boxscore__pos"><%= slot.label %></span>
-        <span class="formation-boxscore__name" data-draft-pitch-target="boxName">
-          <%= player ? player.name : "—" %>
-        </span>
-        <span class="formation-boxscore__rating" data-draft-pitch-target="boxRating">
-          <%= player ? player.overall : "" %>
-        </span>
-      </li>
+      <div class="boxscore__row<%= player ? " boxscore__row--filled" : " boxscore__row--empty" %>">
+        <span class="boxscore__pos"><%= slot.label %></span>
+        <span class="boxscore__name"><%= player ? player.name : "—" %></span>
+        <span class="boxscore__rating"><%= player ? player.overall : "" %></span>
+      </div>
     <% end %>
-  </ul>
-
-  <% if interactive %>
-    <p class="form-text text-body-secondary formation-boxscore__hint" data-draft-pitch-target="hint">
-      Selecione um jogador e clique na posição no campo.
-    </p>
-  <% end %>
+  </div>
 </aside>

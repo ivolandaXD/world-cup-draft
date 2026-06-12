@@ -151,6 +151,24 @@ class DraftServiceTest < ActiveSupport::TestCase
     assert picker.drafted_players.count.positive? || @room.reload.current_pick_number > turn
   end
 
+  test "human can pick with player ids only and auto-assigns formation slots" do
+    DraftService.start_draft(room: @room, current_room_player: @host)
+    picker = DraftService.current_picker(@room)
+    skip "First picker is bot in this shuffle" if picker.bot?
+
+    players = AutoPickService.call(room_player: picker, count: 2)
+    result = DraftService.pick_players(
+      room: @room,
+      room_player: picker,
+      football_player_ids: players.map(&:id)
+    )
+
+    assert result.success?, result.error
+    assert_equal 2, picker.drafted_players.count
+    assert picker.drafted_players.all? { |dp| dp.formation_slot.present? }
+    assert_equal 2, @room.reload.current_pick_number
+  end
+
   test "human can pick on their turn and advances draft" do
     DraftService.start_draft(room: @room, current_room_player: @host)
     picker = DraftService.current_picker(@room)

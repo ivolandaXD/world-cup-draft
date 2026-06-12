@@ -19,7 +19,8 @@
     <div id="available_players">
       <%= render "drafts/available_players_preview",
             available_players: available,
-            picker: picker %>
+            picker: picker,
+            room: room %>
     </div>
   <% elsif my_turn %>
     <%# Humano na vez: lista interativa fica no picker_form %>

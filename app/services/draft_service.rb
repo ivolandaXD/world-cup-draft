@@ -1,16 +1,16 @@
 class DraftService
-  BOT_PICK_MAX_SECONDS = 5
+  BOT_PICK_MAX_SECONDS = 2
 
   BOT_TEAM_NAMES = [
-    "Brasil Legends", "Argentina Classics", "France Icons", "Germany Heroes",
-    "Italy Masters", "Netherlands Stars", "Spain Tiki-Taka", "Portugal Icons",
-    "Uruguay Garra", "England Lions", "Mexico Azteca", "USA Stars",
-    "Croatia Checkers", "Belgium Golden", "Colombia Cafeteros", "Chile Roja",
-    "Japan Samurai", "South Korea Tigers", "Morocco Atlas", "Senegal Lions",
-    "Cameroon Indomitable", "Ghana Black Stars", "Nigeria Super Eagles",
-    "Poland Eagles", "Sweden Vikings", "Switzerland Alps", "Denmark Dynamite",
-    "Serbia Eagles", "Australia Socceroos", "Costa Rica Ticos", "Ecuador La Tri",
-    "Peru Inca"
+    "MEGALOTEAM", "PEKEKATEAM", "XTTZTEAM", "FAFATEAM",
+    "BIGNICSTEAM", "BISFERATUSTEAM", "CLEDENIRTEAM", "JURANTEAM",
+    "MAONOPITOTEAM", "PEGAOBITEAM", "SNIPERTEAM", "MAMATEAM",
+    "TANOTETOTEAM", "COWBOYTEAM", "REIDABALATEAM", "REIDOPOTEAM",
+    "GREENTEAM", "CAIXADAGUATEAM", "CALVOTEAM", "LOBILTEAM",
+    "BANHETATEAM", "RATOCALOREIROTEAM", "RATOVITIBISTATEAM",
+    "SARDATEAM", "RODLEKTEAM", "LEKLEKTEAM", "LINOTEAM",
+    "MISTERINOTEAM", "VOIDAOTEAM", "GUIBRANCOTEAM", "TICTICTEAM",
+    "DINHEIROTEAM", "REIDOMATOTEAM", "SOCAONACOSTELATEAM"
   ].freeze
 
   class << self
@@ -43,8 +43,10 @@ class DraftService
         )
 
         schedule_turn_jobs(room, 1)
-        room.broadcast_draft_turn_change(next_picker: first_picker)
       end
+
+      room.reload
+      room.broadcast_draft_turn_change(next_picker: picker_for_turn(room, 1))
 
       ServiceResult.success(room.reload)
     rescue ActiveRecord::RecordInvalid => e
@@ -123,6 +125,8 @@ class DraftService
     def pick_players(room:, room_player:, football_player_ids: nil, picks: nil, auto_picked: false)
       return ServiceResult.failure("O draft não está em andamento.") unless room.drafting?
 
+      broadcast_event = nil
+
       room.with_lock do
         room.reload
         return ServiceResult.failure("O draft não está em andamento.") unless room.drafting?
@@ -168,11 +172,13 @@ class DraftService
           auto_picked: auto_picked
         )
 
-        advance_turn!(room)
-        room.broadcast_draft_roster(room_player)
+        broadcast_event = advance_turn!(room)
       end
 
-      ServiceResult.success(room.reload)
+      room.reload
+      publish_draft_update!(room, broadcast_event) if broadcast_event
+
+      ServiceResult.success(room)
     rescue ActiveRecord::RecordInvalid => e
       ServiceResult.failure(e.record.errors.full_messages.to_sentence, record: e.record)
     end
@@ -198,8 +204,6 @@ class DraftService
     end
 
     def advance_turn!(room)
-      previous_picker = current_picker(room)
-
       if draft_finished?(room)
         room.update!(
           status: :draft_completed,
@@ -208,8 +212,7 @@ class DraftService
           current_pick_started_at: nil,
           current_pick_expires_at: nil
         )
-        room.broadcast_draft_updates
-        return
+        return :draft_completed
       end
 
       next_turn = room.current_pick_number + 1
@@ -226,7 +229,16 @@ class DraftService
       )
 
       schedule_turn_jobs(room, next_turn)
-      room.broadcast_draft_turn_change(previous_picker: previous_picker, next_picker: next_picker)
+      next_picker
+    end
+
+    def publish_draft_update!(room, event)
+      case event
+      when :draft_completed
+        room.broadcast_draft_updates
+      when RoomPlayer
+        room.broadcast_draft_turn_change(next_picker: event)
+      end
     end
 
     def pick_window_seconds(picker, room)
@@ -332,9 +344,9 @@ class DraftService
     end
 
     def build_slot_assignments(room_player:, players:, slot_keys:, auto_picked:, random_slots:)
-      if auto_picked && slot_keys.all?(&:blank?)
+        if slot_keys.all?(&:blank?)
         return FormationLayoutService.assign_slots(room_player, players, random: random_slots)
-      end
+        end
 
       return nil if slot_keys.any?(&:blank?)
       return nil if slot_keys.uniq.size != slot_keys.size

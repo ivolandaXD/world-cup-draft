@@ -1,42 +1,53 @@
 <% content_for :title, "Criar sala · World Cup Draft" %>
 
-<%= render "shared/page_header",
-      title: "Criar sala",
-      subtitle: "Configure a sala e entre como host para convidar seus amigos." %>
-
 <div class="row justify-content-center">
-  <div class="col-lg-6">
-    <%= form_with model: @room, url: rooms_path, class: "card border-secondary-subtle" do |f| %>
-      <div class="card-body p-4">
+  <div class="col-lg-6 col-xl-5">
+    <%= form_with model: @room, url: rooms_path, class: "card form-page-card glass-card border-secondary-subtle shadow-lg" do |f| %>
+      <div class="form-page-card__header">
+        <div class="form-page-card__icon" aria-hidden="true">🏟️</div>
+        <h1 class="h3 fw-bold mb-1">Criar sala</h1>
+        <p class="text-body-secondary mb-0">Configure a sala e entre como host para convidar seus amigos.</p>
+      </div>
+
+      <div class="card-body p-4 pt-3">
         <div class="mb-3">
-          <%= f.label :name, "Nome da sala", class: "form-label" %>
-          <%= f.text_field :name, required: true, placeholder: "Copa com os amigos", class: "form-control" %>
+          <%= f.label :name, "Nome da sala", class: "form-label fw-semibold" %>
+          <%= f.text_field :name, required: true, placeholder: "Copa com os amigos", class: "form-control form-control-lg" %>
         </div>
 
         <div class="mb-3">
-          <%= label_tag "room_player_name", "Seu nome", class: "form-label" %>
-          <%= text_field_tag "room[player_name]", params.dig(:room, :player_name), required: true, placeholder: "Gabriel", class: "form-control" %>
+          <%= label_tag "room_player_name", "Seu nome", class: "form-label fw-semibold" %>
+          <%= text_field_tag "room[player_name]", params.dig(:room, :player_name), required: true, placeholder: "Gabriel", class: "form-control form-control-lg" %>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <%= f.label :max_human_players, "Jogadores humanos", class: "form-label fw-semibold" %>
+            <%= f.select :max_human_players, (2..8).to_a, {}, required: true, class: "form-select form-select-lg" %>
+          </div>
+          <div class="col-sm-6">
+            <%= f.label :pick_time_seconds, "Tempo por pick", class: "form-label fw-semibold" %>
+            <%= f.select :pick_time_seconds, Room::PICK_TIMES.map { |t| [ "#{t}s", t ] }, {}, required: true, class: "form-select form-select-lg" %>
+          </div>
         </div>
 
         <div class="mb-3">
-          <%= f.label :max_human_players, "Máximo de jogadores humanos", class: "form-label" %>
-          <%= f.select :max_human_players, (2..8).to_a, {}, required: true, class: "form-select" %>
-        </div>
-
-        <div class="mb-3">
-          <%= f.label :pick_time_seconds, "Tempo por pick (segundos)", class: "form-label" %>
-          <%= f.select :pick_time_seconds, Room::PICK_TIMES.map { |t| [ "#{t}s", t ] }, {}, required: true, class: "form-select" %>
+          <div class="form-check">
+            <%= f.check_box :hide_draft_overall, class: "form-check-input" %>
+            <%= f.label :hide_draft_overall, "Ocultar OVR durante o draft", class: "form-check-label fw-semibold" %>
+            <div class="form-text">Na hora de escolher, os overalls ficam escondidos — mas aparecem no elenco depois do pick.</div>
+          </div>
         </div>
 
         <div class="mb-4">
-          <%= f.label :password, "Senha da sala (opcional)", class: "form-label" %>
+          <%= f.label :password, "Senha da sala (opcional)", class: "form-label fw-semibold" %>
           <%= f.password_field :password, placeholder: "Deixe em branco para sala pública", class: "form-control" %>
           <div class="form-text">Se informada, a sala será privada.</div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-grid gap-2">
           <%= f.submit "Criar sala", class: "btn btn-primary btn-lg" %>
-          <%= link_to "Voltar", root_path, class: "btn btn-outline-secondary btn-lg" %>
+          <%= link_to "Voltar", root_path, class: "btn btn-outline-secondary" %>
         </div>
       </div>
     <% end %>

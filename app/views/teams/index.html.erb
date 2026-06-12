@@ -7,14 +7,14 @@
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
   <% @participants.each do |participant| %>
     <article class="col">
-      <div class="card border-secondary-subtle h-100">
+      <div class="card border-secondary-subtle h-100 overflow-hidden">
         <div class="card-header bg-transparent border-secondary-subtle d-flex justify-content-between align-items-center gap-2">
           <h2 class="h6 mb-0 text-truncate"><%= participant.team_name %></h2>
           <% if participant.bot? %>
             <span class="badge text-bg-secondary">Bot</span>
           <% end %>
         </div>
-        <div class="card-body p-2">
+        <div class="card-body p-2 p-md-3">
           <%= render "shared/formation_boxscore", room_player: participant, standalone_variant: :team %>
         </div>
       </div>

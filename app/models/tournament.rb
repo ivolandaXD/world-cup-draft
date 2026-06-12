@@ -77,20 +77,20 @@ class Tournament < ApplicationRecord
         )
       end
 
-      if payload.stage_completed
-        if payload.completed_stage.start_with?("group_")
-          broadcast_replace_to(
-            [ room, :campaign, room_player ],
-            target: "campaign_groups",
-            partial: "campaigns/groups_grid",
-            locals: {
-              group_snapshots: payload.group_snapshots,
-              room_player: room_player,
-              title: "Classificação dos grupos"
-            }
-          )
-        end
+      if payload.group_snapshots.present?
+        broadcast_replace_to(
+          [ room, :campaign, room_player ],
+          target: "campaign_groups",
+          partial: "campaigns/groups_grid",
+          locals: {
+            group_snapshots: payload.group_snapshots,
+            room_player: room_player,
+            title: "Classificação dos grupos"
+          }
+        )
+      end
 
+      if payload.stage_completed
         broadcast_append_to(
           [ room, :campaign, room_player ],
           target: "campaign_feed",

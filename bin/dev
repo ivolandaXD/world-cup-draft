@@ -1,5 +1,8 @@
 #!/usr/bin/env sh
 
+# Precompiled assets in public/ shadow app/assets/builds/ in development.
+rm -rf public/assets
+
 if ! gem list foreman -i --silent; then
   echo "Installing foreman..."
   gem install foreman

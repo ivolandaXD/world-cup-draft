@@ -1,11 +1,3 @@
 <% if current_room_player %>
-  <% picker = room.drafting? ? DraftService.current_picker(room) : nil %>
-  <% interactive = room.drafting? && picker&.human? && picker.id == current_room_player.id %>
-  <% if interactive %>
-    <%= render "shared/formation_pitch",
-          room_player: current_room_player,
-          interactive: true %>
-  <% else %>
-    <%= render "shared/formation_boxscore", room_player: current_room_player %>
-  <% end %>
+  <%= render "shared/formation_boxscore", room_player: current_room_player %>
 <% end %>

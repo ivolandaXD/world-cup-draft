@@ -4,7 +4,7 @@ export default class extends Controller {
   static values = {
     url: String,
     active: Boolean,
-    interval: { type: Number, default: 1500 }
+    interval: { type: Number, default: 1000 }
   }
 
   connect() {
@@ -49,8 +49,10 @@ export default class extends Controller {
     const turbo = window.Turbo
     if (!turbo?.renderStreamMessage) return
 
-    const doc = new DOMParser().parseFromString(html, "text/html")
-    doc.querySelectorAll("turbo-stream").forEach((stream) => {
+    const template = document.createElement("template")
+    template.innerHTML = html.trim()
+
+    template.content.querySelectorAll("turbo-stream").forEach((stream) => {
       turbo.renderStreamMessage(stream.outerHTML)
     })
   }

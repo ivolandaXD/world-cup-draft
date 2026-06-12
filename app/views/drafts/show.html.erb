@@ -13,18 +13,14 @@
 
 <%= render "shared/page_header", title: "Draft — #{@room.name}" %>
 
-<div class="row g-4 draft-layout<%= " draft-layout--picking" if interactive_pick %>"
-     data-controller="draft-sync<%= " draft-pitch" if interactive_pick %>"
+<div class="row g-4 draft-layout"
+     data-controller="draft-sync"
      data-draft-sync-url-value="<%= draft_sync_room_path(@room.code) %>"
      data-draft-sync-active-value="<%= @room.drafting? %>"
-     data-draft-sync-interval-value="1500"
-     <% if interactive_pick %>
-       data-draft-pitch-max-value="<%= picks_this_turn %>"
-       data-draft-pitch-formation-value="<%= @current_room_player.formation %>"
-     <% end %>>
-  <section class="col-lg-7 draft-panel--actions">
-    <div class="card border-secondary-subtle">
-      <div class="card-body">
+     data-draft-sync-interval-value="1000">
+  <section class="col-md-6">
+    <div class="card glass-card border-secondary-subtle h-100">
+      <div class="card-body d-flex flex-column">
         <div id="draft_status">
           <%= render "drafts/draft_status", room: @room, current_room_player: @current_room_player %>
         </div>
@@ -46,8 +42,8 @@
     </div>
   </section>
 
-  <section class="col-lg-5 draft-panel--roster<%= " draft-panel--roster--picking" if interactive_pick %>">
-    <div id="current_roster">
+  <section class="col-md-6">
+    <div id="current_roster" class="h-100">
       <% if @current_room_player %>
         <%= render "drafts/current_roster", room: @room, current_room_player: @current_room_player %>
       <% end %>

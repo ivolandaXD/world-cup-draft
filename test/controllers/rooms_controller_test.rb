@@ -48,6 +48,22 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert", /Formação inválida/
   end
 
+  test "host sees start draft button when solo and formation selected" do
+    post rooms_path, params: {
+      room: { name: "Copa", player_name: "Host", max_human_players: 4, pick_time_seconds: 40 }
+    }
+    room = Room.last
+    post start_room_path(room.code)
+    follow_redirect!
+
+    post formation_room_path(room.code), params: { formation: "4-4-2" }
+    follow_redirect!
+
+    assert room.reload.ready_for_draft?
+    assert_select "form[action=?]", draft_start_room_path(room.code)
+    assert_select "button", "Iniciar draft"
+  end
+
   test "guest is redirected to join when accessing formation without session" do
     post rooms_path, params: {
       room: { name: "Copa", player_name: "Host", max_human_players: 4, pick_time_seconds: 40 }

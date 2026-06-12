@@ -47,6 +47,7 @@ class DraftsController < ApplicationController
     result = DraftService.pick_players(
       room: @room,
       room_player: current_room_player,
+      football_player_ids: pick_params[:football_player_ids],
       picks: pick_params[:picks]
     )
 
@@ -91,7 +92,7 @@ class DraftsController < ApplicationController
       )
     end
 
-    # Não substituir formulário/campo durante a escolha — quebra o Stimulus e apaga posições pendentes.
+    # Durante a escolha, não substituir formulário — quebra checkboxes marcados.
     unless interactive_pick
       streams << turbo_stream.update(
         "draft_picker_form",
@@ -121,6 +122,6 @@ class DraftsController < ApplicationController
   end
 
   def pick_params
-    params.permit(picks: [ :football_player_id, :formation_slot ])
+    params.permit(football_player_ids: [], picks: [ :football_player_id, :formation_slot ])
   end
 end

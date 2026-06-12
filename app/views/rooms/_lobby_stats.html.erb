@@ -5,7 +5,8 @@
       [ "Status", lobby_status_label(room) ],
       [ "Jogadores humanos", "#{room.human_count} / #{room.max_human_players}" ],
       [ "Bots ao iniciar", room.bots_needed.to_s ],
-      [ "Tempo por pick", "#{room.pick_time_seconds}s" ]
+      [ "Tempo por pick", "#{room.pick_time_seconds}s" ],
+      [ "OVR no draft", room.hide_draft_overall? ? "Oculto" : "Visível" ]
     ].each do |label, value| %>
       <div class="d-flex justify-content-between gap-3 py-2 border-bottom border-secondary-subtle">
         <dt class="text-body-secondary mb-0"><%= label %></dt>
